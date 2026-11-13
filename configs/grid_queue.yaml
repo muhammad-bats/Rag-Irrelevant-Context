@@ -1,0 +1,126 @@
+version: 1
+split: main
+questions_per_unit: 500
+total_units: 78
+total_generations: 39000
+rank_order:
+  - R1
+  - R2
+  - R3
+  - R4
+  - R5
+
+ranks:
+  R1:
+    description: "Primary comparison on Qwen3-8B (oracle + n=8 hard_negative/random_length_matched x 3 seeds); stops at Gate G4"
+    gate_after: G4
+    questions_per_unit: 500
+    expected_units: 7
+    expected_generations: 3500
+    units:
+      - Qwen3-8B__oracle__none__n0__seednone__main
+      - Qwen3-8B__rag__hard_negative__n8__seed0__main
+      - Qwen3-8B__rag__hard_negative__n8__seed1__main
+      - Qwen3-8B__rag__hard_negative__n8__seed2__main
+      - Qwen3-8B__rag__random_length_matched__n8__seed0__main
+      - Qwen3-8B__rag__random_length_matched__n8__seed1__main
+      - Qwen3-8B__rag__random_length_matched__n8__seed2__main
+
+  R2:
+    description: "Qwen3-8B closed-book baseline"
+    questions_per_unit: 500
+    expected_units: 1
+    expected_generations: 500
+    units:
+      - Qwen3-8B__closed_book__none__n0__seednone__main
+
+  R3:
+    description: "Scale & family models (Llama-3.1-8B-Instruct, Qwen3-4B) at n=0 and n=8"
+    questions_per_unit: 500
+    expected_units: 16
+    expected_generations: 8000
+    units:
+      - Llama-3.1-8B-Instruct__closed_book__none__n0__seednone__main
+      - Llama-3.1-8B-Instruct__oracle__none__n0__seednone__main
+      - Llama-3.1-8B-Instruct__rag__hard_negative__n8__seed0__main
+      - Llama-3.1-8B-Instruct__rag__hard_negative__n8__seed1__main
+      - Llama-3.1-8B-Instruct__rag__hard_negative__n8__seed2__main
+      - Llama-3.1-8B-Instruct__rag__random_length_matched__n8__seed0__main
+      - Llama-3.1-8B-Instruct__rag__random_length_matched__n8__seed1__main
+      - Llama-3.1-8B-Instruct__rag__random_length_matched__n8__seed2__main
+      - Qwen3-4B__closed_book__none__n0__seednone__main
+      - Qwen3-4B__oracle__none__n0__seednone__main
+      - Qwen3-4B__rag__hard_negative__n8__seed0__main
+      - Qwen3-4B__rag__hard_negative__n8__seed1__main
+      - Qwen3-4B__rag__hard_negative__n8__seed2__main
+      - Qwen3-4B__rag__random_length_matched__n8__seed0__main
+      - Qwen3-4B__rag__random_length_matched__n8__seed1__main
+      - Qwen3-4B__rag__random_length_matched__n8__seed2__main
+
+  R4:
+    description: "Qwen3-8B intermediate doses n in {1, 2, 4}"
+    questions_per_unit: 500
+    expected_units: 18
+    expected_generations: 9000
+    units:
+      - Qwen3-8B__rag__hard_negative__n1__seed0__main
+      - Qwen3-8B__rag__hard_negative__n1__seed1__main
+      - Qwen3-8B__rag__hard_negative__n1__seed2__main
+      - Qwen3-8B__rag__hard_negative__n2__seed0__main
+      - Qwen3-8B__rag__hard_negative__n2__seed1__main
+      - Qwen3-8B__rag__hard_negative__n2__seed2__main
+      - Qwen3-8B__rag__hard_negative__n4__seed0__main
+      - Qwen3-8B__rag__hard_negative__n4__seed1__main
+      - Qwen3-8B__rag__hard_negative__n4__seed2__main
+      - Qwen3-8B__rag__random_length_matched__n1__seed0__main
+      - Qwen3-8B__rag__random_length_matched__n1__seed1__main
+      - Qwen3-8B__rag__random_length_matched__n1__seed2__main
+      - Qwen3-8B__rag__random_length_matched__n2__seed0__main
+      - Qwen3-8B__rag__random_length_matched__n2__seed1__main
+      - Qwen3-8B__rag__random_length_matched__n2__seed2__main
+      - Qwen3-8B__rag__random_length_matched__n4__seed0__main
+      - Qwen3-8B__rag__random_length_matched__n4__seed1__main
+      - Qwen3-8B__rag__random_length_matched__n4__seed2__main
+
+  R5:
+    description: "Scale & family models (Llama-3.1-8B-Instruct, Qwen3-4B) intermediate doses n in {1, 2, 4}"
+    questions_per_unit: 500
+    expected_units: 36
+    expected_generations: 18000
+    units:
+      - Llama-3.1-8B-Instruct__rag__hard_negative__n1__seed0__main
+      - Llama-3.1-8B-Instruct__rag__hard_negative__n1__seed1__main
+      - Llama-3.1-8B-Instruct__rag__hard_negative__n1__seed2__main
+      - Llama-3.1-8B-Instruct__rag__hard_negative__n2__seed0__main
+      - Llama-3.1-8B-Instruct__rag__hard_negative__n2__seed1__main
+      - Llama-3.1-8B-Instruct__rag__hard_negative__n2__seed2__main
+      - Llama-3.1-8B-Instruct__rag__hard_negative__n4__seed0__main
+      - Llama-3.1-8B-Instruct__rag__hard_negative__n4__seed1__main
+      - Llama-3.1-8B-Instruct__rag__hard_negative__n4__seed2__main
+      - Llama-3.1-8B-Instruct__rag__random_length_matched__n1__seed0__main
+      - Llama-3.1-8B-Instruct__rag__random_length_matched__n1__seed1__main
+      - Llama-3.1-8B-Instruct__rag__random_length_matched__n1__seed2__main
+      - Llama-3.1-8B-Instruct__rag__random_length_matched__n2__seed0__main
+      - Llama-3.1-8B-Instruct__rag__random_length_matched__n2__seed1__main
+      - Llama-3.1-8B-Instruct__rag__random_length_matched__n2__seed2__main
+      - Llama-3.1-8B-Instruct__rag__random_length_matched__n4__seed0__main
+      - Llama-3.1-8B-Instruct__rag__random_length_matched__n4__seed1__main
+      - Llama-3.1-8B-Instruct__rag__random_length_matched__n4__seed2__main
+      - Qwen3-4B__rag__hard_negative__n1__seed0__main
+      - Qwen3-4B__rag__hard_negative__n1__seed1__main
+      - Qwen3-4B__rag__hard_negative__n1__seed2__main
+      - Qwen3-4B__rag__hard_negative__n2__seed0__main
+      - Qwen3-4B__rag__hard_negative__n2__seed1__main
+      - Qwen3-4B__rag__hard_negative__n2__seed2__main
+      - Qwen3-4B__rag__hard_negative__n4__seed0__main
+      - Qwen3-4B__rag__hard_negative__n4__seed1__main
+      - Qwen3-4B__rag__hard_negative__n4__seed2__main
+      - Qwen3-4B__rag__random_length_matched__n1__seed0__main
+      - Qwen3-4B__rag__random_length_matched__n1__seed1__main
+      - Qwen3-4B__rag__random_length_matched__n1__seed2__main
+      - Qwen3-4B__rag__random_length_matched__n2__seed0__main
+      - Qwen3-4B__rag__random_length_matched__n2__seed1__main
+      - Qwen3-4B__rag__random_length_matched__n2__seed2__main
+      - Qwen3-4B__rag__random_length_matched__n4__seed0__main
+      - Qwen3-4B__rag__random_length_matched__n4__seed1__main
+      - Qwen3-4B__rag__random_length_matched__n4__seed2__main
