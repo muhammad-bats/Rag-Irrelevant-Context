@@ -10,3 +10,4 @@ grid_20261113T104443Z_43acdccd,R1,Qwen3-8B__rag__hard_negative__n8__seed2__main,
 grid_20261113T104443Z_43acdccd,R1,Qwen3-8B__rag__random_length_matched__n8__seed0__main,Qwen3-8B,rag,random_length_matched,8,0,main,500,500,500,0,2026-11-13T10:44:44Z,2026-11-13T11:22:38Z,2273.806,4.5413,1.0756,83.00,ok
 grid_20261113T104443Z_43acdccd,R1,Qwen3-8B__rag__random_length_matched__n8__seed1__main,Qwen3-8B,rag,random_length_matched,8,1,main,500,500,500,0,2026-11-13T11:22:38Z,2026-11-13T12:00:18Z,2260.515,4.5206,1.0861,84.80,ok
 grid_20261113T104443Z_43acdccd,R1,Qwen3-8B__rag__random_length_matched__n8__seed2__main,Qwen3-8B,rag,random_length_matched,8,2,main,500,500,500,0,2026-11-13T12:00:19Z,2026-11-13T12:37:56Z,2257.281,4.5142,1.0829,85.00,ok
+grid_20261113T134101Z_9c714c29,R2,Qwen3-8B__closed_book__none__n0__seednone__main,Qwen3-8B,closed_book,none,0,none,main,500,500,500,0,2026-11-13T13:41:01Z,2026-11-13T13:43:46Z,164.328,0.3222,16.6160,91.40,ok
