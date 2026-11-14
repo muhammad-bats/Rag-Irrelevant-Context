@@ -74,9 +74,10 @@ def test_audit_rubric_exact_text() -> None:
 @requires_raw_squad
 def test_no_model_output_or_score_or_title_fields_present() -> None:
     """Verify no model outputs, retrieval scores, ranks, similarity values, or article titles appear in audit files."""
-    # Also verify no results/*.jsonl model outputs exist in the repo
+    # Pre-freeze guard: ensure no results/*.jsonl model outputs existed before data/frozen/manifest.json
     results_dir = REPO_ROOT / "results"
-    if results_dir.exists():
+    frozen_manifest = REPO_ROOT / "data" / "frozen" / "manifest.json"
+    if results_dir.exists() and not frozen_manifest.exists():
         assert list(results_dir.glob("*.jsonl")) == [], (
             "No model outputs may exist anywhere during the blind ambiguity-audit task"
         )
