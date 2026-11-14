@@ -1,4 +1,4 @@
-.PHONY: test invariants check_env
+.PHONY: test invariants check_env figures
 
 define CHECK_RAG_ENV
 	@if [ "$${CONDA_DEFAULT_ENV}" != "rag" ]; then \
@@ -14,6 +14,10 @@ check_env:
 invariants:
 	$(CHECK_RAG_ENV)
 	python scripts/check_invariants.py
+
+figures:
+	$(CHECK_RAG_ENV)
+	python scripts/run_analysis.py
 
 test:
 	$(CHECK_RAG_ENV)
