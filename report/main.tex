@@ -1,0 +1,56 @@
+% ACL ARR Paper Master File — DSAI4207 RAG Irrelevant-Context Study
+\documentclass[11pt]{article}
+
+\usepackage[final]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{enumitem}
+
+% Deterministic empirical macros (never edit report/generated/macros.tex manually)
+\input{generated/macros}
+
+\title{Does Irrelevant Context Hurt Small Open-Weight RAG Readers?\\
+A Pre-Registered Dose--Response Study of Hard Negatives vs.\ Length-Matched Random Distractors}
+
+\author{
+  Muhammad Hassan \and Chan Kwing Hei \\
+  Department of Data Science and Artificial Intelligence \\
+  The Hong Kong Polytechnic University
+}
+
+\begin{document}
+\maketitle
+
+% Abstract
+\input{sections/01_abstract}
+
+% Main Body (Sections 1-7: target 6.5-7.0 pages, strictly within 5-7 pages)
+\input{sections/02_introduction}
+\input{sections/03_related_work}
+\input{sections/04_experimental_design}
+\input{sections/05_setup}
+\input{sections/06_results}
+\input{sections/07_mechanisms}
+\input{sections/08_discussion}
+
+% Unnumbered Mandatory ACL Sections
+\input{sections/09_limitations_ethics_contrib}
+
+% References (acl.sty sets \bibliographystyle{acl_natbib})
+\bibliography{custom}
+
+% Appendix
+\appendix
+\input{sections/10_appendix}
+
+\end{document}
