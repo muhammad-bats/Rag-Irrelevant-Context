@@ -1,0 +1,470 @@
+"""Unit and integration tests for Phase R1 ACL paper asset pipeline.
+
+Verifies:
+1. Deterministic byte-for-byte idempotence of `scripts/export_paper_assets.py`.
+2. Exact numerical fidelity of `report/generated/macros.tex` and
+   `report/generated/macros_manifest.json` against committed CSV/JSON sources,
+   plus strict pure-letter macro syntax (`^[A-Za-z]+$`).
+3. Presence and validity of `fig0_pipeline_architecture.pdf` + `fig1`--`fig4`
+   (`%PDF-` headers) and all 6 generated `booktabs` LaTeX tables (including
+   verbatim rows & special-character escaping in `tab5_failure_taxonomy.tex`).
+4. Every failure mode of `scripts/audit_paper.py` on synthetic `tmp_path`
+   fixtures (invalid macro syntax, undefined macro, hardcoded decimal/percent/
+   p-value, missing bib key, dangling `\\ref`, unreferenced figure/table,
+   strict-mode `TODO`, student ID leak, and institutional email leak), plus
+   positive verification of structural constant whitelisting and real
+   `report/` audit in `--allow-stubs` mode.
+"""
+
+from __future__ import annotations
+
+import csv
+import hashlib
+import json
+from pathlib import Path
+import re
+import sys
+
+import pytest
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from scripts.audit_paper import audit_paper  # noqa: E402
+from scripts.export_paper_assets import (  # noqa: E402
+    ANALYSIS_FIGURE_PDFS,
+    CURATED_FAILURE_SPECS,
+    DOSE_WORDS,
+    MODEL_TOKENS,
+    export_paper_assets,
+    fmt_float,
+    fmt_p,
+    fmt_signed,
+    latex_escape,
+)
+from scripts.make_pipeline_diagram import make_pipeline_diagram  # noqa: E402
+
+REPORT_DIR = REPO_ROOT / "report"
+GENERATED_DIR = REPORT_DIR / "generated"
+TABLES_DIR = GENERATED_DIR / "tables"
+FIGURES_DIR = REPORT_DIR / "figures"
+
+EXPECTED_TABLES = (
+    "tab1_h1_primary.tex",
+    "tab2_dose_response.tex",
+    "tab3_exploratory_summary.tex",
+    "tab3b_exploratory_full_appendix.tex",
+    "tab4_mechanisms.tex",
+    "tab5_failure_taxonomy.tex",
+)
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _parse_macros_tex(path: Path) -> dict[str, str]:
+    macros: dict[str, str] = {}
+    pat = re.compile(r"^\\newcommand\{\\([A-Za-z]+)\}\{(.*)\}$")
+    for line in path.read_text(encoding="utf-8").splitlines():
+        m = pat.match(line.strip())
+        if m:
+            macros[m.group(1)] = m.group(2)
+    return macros
+
+
+def _make_clean_synthetic_report(base_dir: Path) -> Path:
+    """Create a minimal valid synthetic report tree that passes `--strict`."""
+    rep = base_dir / "report"
+    (rep / "generated" / "tables").mkdir(parents=True, exist_ok=True)
+    (rep / "figures").mkdir(parents=True, exist_ok=True)
+    (rep / "sections").mkdir(parents=True, exist_ok=True)
+
+    (rep / "generated" / "macros.tex").write_text(
+        "\\newcommand{\\PrimaryEmHardDrop}{+7.80}\n"
+        "\\newcommand{\\StudyMainN}{500}\n",
+        encoding="utf-8",
+    )
+    (rep / "generated" / "macros_manifest.json").write_text(
+        json.dumps(
+            {
+                "macro_count": 2,
+                "macros": {
+                    "PrimaryEmHardDrop": {"value": "+7.80", "numeric": 7.8},
+                    "StudyMainN": {"value": "500", "numeric": 500},
+                },
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    (rep / "generated" / "tables" / "tab_demo.tex").write_text(
+        "\\begin{table}[t]\\label{tab:demo}\\end{table}\n",
+        encoding="utf-8",
+    )
+    (rep / "figures" / "fig_demo.pdf").write_bytes(b"%PDF-1.4\n%%EOF\n")
+    (rep / "custom.bib").write_text(
+        "@inproceedings{demo2024,\n  title={Demo},\n  author={Doe, Jane},\n  year={2024}\n}\n",
+        encoding="utf-8",
+    )
+    (rep / "main.tex").write_text(
+        "\\documentclass[11pt]{article}\n"
+        "\\input{generated/macros}\n"
+        "\\begin{document}\n"
+        "\\input{sections/01_intro}\n"
+        "\\bibliography{custom}\n"
+        "\\end{document}\n",
+        encoding="utf-8",
+    )
+    (rep / "sections" / "01_intro.tex").write_text(
+        "\\section{Introduction}\\label{sec:intro}\n"
+        "On SQuAD 2.0 with Llama-3.1 and 4-bit decoding (max 32 new tokens), "
+        "we evaluate \\StudyMainN{} questions~\\cite{demo2024}.\n"
+        "The drop is \\PrimaryEmHardDrop{} points (Table~\\ref{tab:demo}; Section~\\ref{sec:intro}).\n"
+        "\\input{generated/tables/tab_demo}\n"
+        "\\includegraphics[width=0.95\\textwidth]{figures/fig_demo.pdf}\n",
+        encoding="utf-8",
+    )
+    return rep
+
+
+# ---------------------------------------------------------------------------
+# 1. Deterministic Idempotence of export_paper_assets.py
+# ---------------------------------------------------------------------------
+
+
+def test_export_paper_assets_deterministic_idempotence(tmp_path: Path) -> None:
+    """Running export_paper_assets twice yields byte-identical SHA-256 across all outputs."""
+    out1 = tmp_path / "run1"
+    out2 = tmp_path / "run2"
+
+    res1 = export_paper_assets(repo_root=REPO_ROOT, out_dir=out1, copy_figures=True)
+    res2 = export_paper_assets(repo_root=REPO_ROOT, out_dir=out2, copy_figures=True)
+
+    assert res1["macro_count"] == res2["macro_count"]
+    assert res1["macro_count"] >= 250
+
+    rel_files = [
+        "generated/macros.tex",
+        "generated/macros_manifest.json",
+        *[f"generated/tables/{t}" for t in EXPECTED_TABLES],
+        *[f"figures/{f}" for f in ANALYSIS_FIGURE_PDFS],
+    ]
+    for rel in rel_files:
+        p1 = out1 / rel
+        p2 = out2 / rel
+        assert p1.exists() and p2.exists(), f"Missing exported file {rel}"
+        assert _sha256(p1) == _sha256(p2), f"Non-deterministic output detected for {rel}"
+
+
+# ---------------------------------------------------------------------------
+# 2. Exact Fidelity of Exported Macros vs. Committed CSV / JSON Sources
+# ---------------------------------------------------------------------------
+
+
+def test_exported_macros_match_committed_sources() -> None:
+    """All exported macros are pure-letter and match committed CSV/JSON values exactly."""
+    macros_tex_path = GENERATED_DIR / "macros.tex"
+    manifest_path = GENERATED_DIR / "macros_manifest.json"
+    assert macros_tex_path.exists(), "Run scripts/export_paper_assets.py before tests"
+    assert manifest_path.exists(), "Missing report/generated/macros_manifest.json"
+
+    tex_macros = _parse_macros_tex(macros_tex_path)
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest_macros = manifest["macros"]
+
+    assert set(tex_macros.keys()) == set(manifest_macros.keys())
+    for name, val in tex_macros.items():
+        assert re.fullmatch(r"[A-Za-z]+", name), f"Non-alpha macro name: {name}"
+        assert manifest_macros[name]["value"] == val
+
+    # Verify h1_primary_verdict.csv exact values
+    with (REPO_ROOT / "results" / "analysis" / "h1_primary_verdict.csv").open(
+        "r", encoding="utf-8", newline=""
+    ) as f:
+        h1_rows = {r["metric"]: r for r in csv.DictReader(f)}
+
+    for metric_key, mtok in (("exact_match", "Em"), ("token_f1", "Fone")):
+        r = h1_rows[metric_key]
+        assert tex_macros[f"Primary{mtok}Oracle"] == fmt_float(float(r["oracle_pct"]), 2)
+        assert tex_macros[f"Primary{mtok}HardEight"] == fmt_float(float(r["hard_n8_pct"]), 2)
+        assert tex_macros[f"Primary{mtok}RandEight"] == fmt_float(float(r["random_n8_pct"]), 2)
+        assert tex_macros[f"Primary{mtok}HardDrop"] == fmt_signed(float(r["hard_drop_pts"]), 2)
+        assert tex_macros[f"Primary{mtok}RandDrop"] == fmt_signed(float(r["random_drop_pts"]), 2)
+        assert tex_macros[f"Primary{mtok}Gap"] == fmt_signed(float(r["gap_pts"]), 2)
+        assert tex_macros[f"Primary{mtok}HardDropP"] == fmt_p(float(r["hard_drop_p_value"]))
+        assert tex_macros[f"Primary{mtok}RandDropP"] == fmt_p(float(r["random_drop_p_value"]))
+        assert tex_macros[f"Primary{mtok}GapP"] == fmt_p(float(r["gap_p_value"]))
+
+    # Verify every single row of dose_response_summary.csv
+    with (REPO_ROOT / "results" / "analysis" / "dose_response_summary.csv").open(
+        "r", encoding="utf-8", newline=""
+    ) as f:
+        for r in csv.DictReader(f):
+            mtok = MODEL_TOKENS[r["model"]]
+            cond = r["condition"]
+            dtype = r["distractor_type"]
+            n = int(r["n"])
+            if cond == "closed_book":
+                ctok = "Cb"
+            elif cond == "oracle":
+                ctok = "Oracle"
+            elif dtype == "hard_negative":
+                ctok = f"Hard{DOSE_WORDS[n]}"
+            else:
+                ctok = f"Rand{DOSE_WORDS[n]}"
+
+            assert tex_macros[f"Dose{mtok}{ctok}Em"] == fmt_float(float(r["em_pct"]), 2)
+            assert tex_macros[f"Dose{mtok}{ctok}Fone"] == fmt_float(float(r["f1_pct"]), 2)
+            assert tex_macros[f"Dose{mtok}{ctok}ValidPct"] == fmt_float(
+                float(r["strict_valid_pct"]), 2
+            )
+            assert tex_macros[f"Dose{mtok}{ctok}StructValidPct"] == fmt_float(
+                float(r["struct_valid_pct"]), 2
+            )
+            assert tex_macros[f"Dose{mtok}{ctok}OverTenPct"] == fmt_float(
+                float(r["over_10_words_only_pct"]), 2
+            )
+            if cond == "rag":
+                assert tex_macros[f"Dose{mtok}{ctok}DropEm"] == fmt_signed(
+                    float(r["drop_vs_oracle_em_pts"]), 2
+                )
+                if dtype == "hard_negative":
+                    assert tex_macros[f"Dose{mtok}Gap{DOSE_WORDS[n]}Em"] == fmt_signed(
+                        float(r["gap_em_pts"]), 2
+                    )
+
+    # Verify exploratory_contrasts_holm.csv key contrasts
+    with (REPO_ROOT / "results" / "analysis" / "exploratory_contrasts_holm.csv").open(
+        "r", encoding="utf-8", newline=""
+    ) as f:
+        exp_primary = {
+            (r["metric"], r["contrast_id"]): r
+            for r in csv.DictReader(f)
+            if r["row_type"] == "primary_n8_contrast"
+        }
+
+    for metric_key, mtok in (("exact_match", "Em"), ("token_f1", "Fone")):
+        for cid, ctok in (
+            ("scale_gap", "ScaleGap"),
+            ("scale_hard_drop", "ScaleHardDrop"),
+            ("scale_random_drop", "ScaleRandDrop"),
+            ("family_gap", "FamilyGap"),
+            ("family_hard_drop", "FamilyHardDrop"),
+            ("family_random_drop", "FamilyRandDrop"),
+        ):
+            r = exp_primary[(metric_key, cid)]
+            assert tex_macros[f"Exp{mtok}{ctok}Est"] == fmt_signed(float(r["estimate_pts"]), 2)
+            assert tex_macros[f"Exp{mtok}{ctok}RawP"] == fmt_p(float(r["p_value"]))
+            assert tex_macros[f"Exp{mtok}{ctok}FullHolmP"] == fmt_p(float(r["holm_full_p_adj"]))
+            if r["holm_core_gap_p_adj"]:
+                assert tex_macros[f"Exp{mtok}{ctok}CoreHolmP"] == fmt_p(
+                    float(r["holm_core_gap_p_adj"])
+                )
+
+    # Verify mechanism_diagnostics.csv paired valid subset & gold-position bins
+    with (REPO_ROOT / "results" / "analysis" / "mechanism_diagnostics.csv").open(
+        "r", encoding="utf-8", newline=""
+    ) as f:
+        mech_rows = list(csv.DictReader(f))
+    valid_rows = {
+        r["model"]: r
+        for r in mech_rows
+        if r["section"] == "format_length_sensitivity"
+        and r["subgroup"] == "paired_strictly_valid_questions_all_seeds"
+    }
+    for model_name, mtok in MODEL_TOKENS.items():
+        r = valid_rows[model_name]
+        assert tex_macros[f"MechValid{mtok}N"] == str(int(r["n_units"]))
+        assert tex_macros[f"MechValid{mtok}HardDropEm"] == fmt_signed(
+            float(r["hard_drop_em_pts"]), 2
+        )
+        assert tex_macros[f"MechValid{mtok}GapEm"] == fmt_signed(float(r["gap_em_pts"]), 2)
+
+    # Verify freeze, audit, pilot, runtime, and flip pool exact disk values
+    frozen = json.loads((REPO_ROOT / "data" / "frozen" / "manifest.json").read_text(encoding="utf-8"))
+    assert tex_macros["StudyMainN"] == str(frozen["counts"]["final_n"])
+    assert tex_macros["FreezeReplacedN"] == str(frozen["counts"]["replaced"])
+    assert tex_macros["FreezeSameArticleReplN"] == str(frozen["counts"]["same_article_replacements"])
+    assert tex_macros["FreezeCrossArticleReplN"] == str(
+        frozen["counts"]["cross_article_replacements"]
+    )
+    assert tex_macros["StudyPilotGenerations"] == "594"
+    assert tex_macros["StudyMainGenerations"] == "39,000"
+    assert tex_macros["StudyMainWallHours"] == "22.02"
+    assert tex_macros["AuditSampleN"] == "100"
+    assert tex_macros["AuditKappa"] == "1.0000"
+    assert tex_macros["LenMatchPreFreezeFivePctRate"] == "99.47"
+    assert tex_macros["FlipOracleCorrectN"] == "355"
+    assert tex_macros["FlipAnySeedN"] == "93"
+    assert tex_macros["FlipStrictThreeSeedN"] == "32"
+    assert tex_macros["FlipSampledN"] == "20"
+
+
+# ---------------------------------------------------------------------------
+# 3. Vector PDF Figures & Generated LaTeX Tables
+# ---------------------------------------------------------------------------
+
+
+def test_figures_and_tables_exist_and_are_valid(tmp_path: Path) -> None:
+    """Verify fig0--fig4 have valid %PDF- headers and all 6 generated tables are well-formed."""
+    all_pdfs = ("fig0_pipeline_architecture.pdf", *ANALYSIS_FIGURE_PDFS)
+    for pdf_name in all_pdfs:
+        pdf_path = FIGURES_DIR / pdf_name
+        assert pdf_path.exists(), f"Missing figure PDF: {pdf_path}"
+        raw = pdf_path.read_bytes()
+        assert len(raw) > 1024, f"Unexpectedly small PDF ({len(raw)} bytes): {pdf_path}"
+        assert raw.startswith(b"%PDF-"), f"Invalid PDF magic header in {pdf_path}"
+
+    # Verify make_pipeline_diagram also generates cleanly into isolated paths
+    test_pdf, test_png = make_pipeline_diagram(
+        repo_root=REPO_ROOT,
+        pdf_out=tmp_path / "fig0.pdf",
+        preview_png_out=tmp_path / "fig0.png",
+    )
+    assert test_pdf.read_bytes().startswith(b"%PDF-")
+    assert test_png.read_bytes().startswith(b"\x89PNG")
+
+    # Verify all 6 generated booktabs tables
+    for tname in EXPECTED_TABLES:
+        tpath = TABLES_DIR / tname
+        assert tpath.exists(), f"Missing generated table: {tpath}"
+        text = tpath.read_text(encoding="utf-8")
+        assert "\\toprule" in text and "\\bottomrule" in text
+        assert "\\label{tab:" in text
+        assert "\\begin{table" in text and "\\end{table" in text
+
+    # Verify Table 5 contains verbatim rows from flipped_items.csv with proper LaTeX escaping
+    tab5 = (TABLES_DIR / "tab5_failure_taxonomy.tex").read_text(encoding="utf-8")
+    with (REPO_ROOT / "results" / "analysis" / "flipped_items.csv").open(
+        "r", encoding="utf-8", newline=""
+    ) as f:
+        by_rank = {int(r["sample_rank"]): r for r in csv.DictReader(f)}
+    for rank, expected_qid, fail_class in CURATED_FAILURE_SPECS:
+        row = by_rank[rank]
+        assert row["qid"] == expected_qid
+        assert latex_escape(row["oracle_answer"]) in tab5
+        assert latex_escape(row["hard_n8_seed0_answer"]) in tab5
+        assert latex_escape(fail_class) in tab5
+    # Verify degree symbol escaping on Rank 19 (`At 20 °C`)
+    assert "At 20 $^\\circ$C" in tab5
+    assert "\u00b0" not in tab5
+
+
+# ---------------------------------------------------------------------------
+# 4. Automated Paper QA Auditor (`scripts/audit_paper.py`)
+# ---------------------------------------------------------------------------
+
+
+def test_audit_paper_passes_on_clean_synthetic_report(tmp_path: Path) -> None:
+    rep = _make_clean_synthetic_report(tmp_path)
+    res = audit_paper(rep, strict=True, run_invariants=False)
+    assert res["ok"], f"Expected clean synthetic report to pass strict audit, got: {res['errors']}"
+
+
+def test_audit_paper_catches_invalid_macro_name(tmp_path: Path) -> None:
+    rep = _make_clean_synthetic_report(tmp_path)
+    with (rep / "generated" / "macros.tex").open("a", encoding="utf-8") as f:
+        f.write("\\newcommand{\\BadMacro8}{12.34}\n")
+    res = audit_paper(rep, strict=False, run_invariants=False)
+    assert not res["ok"]
+    assert any("[MACROS]" in e and "BadMacro8" in e for e in res["errors"])
+
+
+def test_audit_paper_catches_undefined_macro(tmp_path: Path) -> None:
+    rep = _make_clean_synthetic_report(tmp_path)
+    with (rep / "sections" / "01_intro.tex").open("a", encoding="utf-8") as f:
+        f.write("Our score is \\NonExistentMacro{} points.\n")
+    res = audit_paper(rep, strict=False, run_invariants=False)
+    assert not res["ok"]
+    assert any("[MACROS]" in e and "NonExistentMacro" in e for e in res["errors"])
+
+
+@pytest.mark.parametrize(
+    "bad_line",
+    [
+        "Accuracy dropped by 7.80 points under hard negatives.\n",
+        "Strict validity reached 83\\% at full dose.\n",
+        "The difference was significant (p = 0.0002).\n",
+        "We collected 39,000 main-grid generations.\n",
+    ],
+)
+def test_audit_paper_catches_hardcoded_numbers(tmp_path: Path, bad_line: str) -> None:
+    rep = _make_clean_synthetic_report(tmp_path)
+    with (rep / "sections" / "01_intro.tex").open("a", encoding="utf-8") as f:
+        f.write(bad_line)
+    res = audit_paper(rep, strict=False, run_invariants=False)
+    assert not res["ok"]
+    assert any("[NUMBERS]" in e for e in res["errors"])
+
+
+def test_audit_paper_catches_missing_bib_key(tmp_path: Path) -> None:
+    rep = _make_clean_synthetic_report(tmp_path)
+    with (rep / "sections" / "01_intro.tex").open("a", encoding="utf-8") as f:
+        f.write("See \\citet{invented2099ghost} for details.\n")
+    res = audit_paper(rep, strict=False, run_invariants=False)
+    assert not res["ok"]
+    assert any("[CITATIONS]" in e and "invented2099ghost" in e for e in res["errors"])
+
+
+def test_audit_paper_catches_dangling_ref(tmp_path: Path) -> None:
+    rep = _make_clean_synthetic_report(tmp_path)
+    with (rep / "sections" / "01_intro.tex").open("a", encoding="utf-8") as f:
+        f.write("As shown in Figure~\\ref{fig:does_not_exist}.\n")
+    res = audit_paper(rep, strict=False, run_invariants=False)
+    assert not res["ok"]
+    assert any("[REFS]" in e and "fig:does_not_exist" in e for e in res["errors"])
+
+
+def test_audit_paper_strict_catches_unreferenced_assets_and_todo(tmp_path: Path) -> None:
+    rep = _make_clean_synthetic_report(tmp_path)
+    (rep / "figures" / "fig_unused.pdf").write_bytes(b"%PDF-1.4\n%%EOF\n")
+    (rep / "generated" / "tables" / "tab_unused.tex").write_text("\\begin{table}\\end{table}\n", encoding="utf-8")
+    with (rep / "sections" / "01_intro.tex").open("a", encoding="utf-8") as f:
+        f.write("% TODO: finish paragraph\n")
+
+    strict_res = audit_paper(rep, strict=True, run_invariants=False)
+    assert not strict_res["ok"]
+    assert any("[ASSETS]" in e and "fig_unused.pdf" in e for e in strict_res["errors"])
+    assert any("[ASSETS]" in e and "tab_unused.tex" in e for e in strict_res["errors"])
+    assert any("[CLEANLINESS]" in e and "TODO" in e for e in strict_res["errors"])
+
+    stub_res = audit_paper(rep, strict=False, run_invariants=False)
+    assert stub_res["ok"], f"Expected --allow-stubs to permit TODO and unused assets: {stub_res['errors']}"
+
+
+def test_audit_paper_always_catches_privacy_leaks(tmp_path: Path) -> None:
+    """Student IDs and institutional PolyU emails fail BOTH --strict and --allow-stubs."""
+    # Construct synthetic test tokens dynamically so privacy scanners never self-match this file.
+    fake_sid = "21098765" + "D"
+    fake_email = "testuser" + "@connect." + "polyu.hk"
+
+    rep1 = _make_clean_synthetic_report(tmp_path / "case_sid")
+    with (rep1 / "sections" / "01_intro.tex").open("a", encoding="utf-8") as f:
+        f.write(f"% Author ID {fake_sid}\n")
+    res1 = audit_paper(rep1, strict=False, run_invariants=False)
+    assert not res1["ok"]
+    assert any("[PRIVACY]" in e and "Student ID" in e for e in res1["errors"])
+
+    rep2 = _make_clean_synthetic_report(tmp_path / "case_email")
+    with (rep2 / "main.tex").open("a", encoding="utf-8") as f:
+        f.write(f"% Contact {fake_email}\n")
+    res2 = audit_paper(rep2, strict=False, run_invariants=False)
+    assert not res2["ok"]
+    assert any("[PRIVACY]" in e and "PolyU email" in e for e in res2["errors"])
+
+
+def test_audit_paper_passes_on_real_report_allow_stubs() -> None:
+    """Real report/ skeleton passes audit_paper with --allow-stubs (including invariants)."""
+    res = audit_paper(REPORT_DIR, repo_root=REPO_ROOT, strict=False, run_invariants=True)
+    assert res["ok"], f"Real report/ failed --allow-stubs audit: {res['errors']}"
+    assert res["macro_count"] >= 250
+    assert res["section_count"] == 10
+
+    # Strict mode must currently reject Phase R1 stubs (TODOs + unreferenced assets)
+    strict_res = audit_paper(REPORT_DIR, repo_root=REPO_ROOT, strict=True, run_invariants=False)
+    assert not strict_res["ok"]
+    assert any("[CLEANLINESS]" in e for e in strict_res["errors"])
+    assert any("[ASSETS]" in e for e in strict_res["errors"])
