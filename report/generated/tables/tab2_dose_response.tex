@@ -2,6 +2,7 @@
 \begin{table*}[t]
 \centering
 \footnotesize
+\renewcommand{\arraystretch}{0.93}
 \setlength{\tabcolsep}{4pt}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llrrrrrrrrr}
@@ -33,6 +34,6 @@
 \bottomrule
 \end{tabular}%
 }
-\caption{Full dose--response trajectory across all three models ($N{=}500$ questions; 3 independent distractor seeds averaged per question for $n\in\{1,2,4,8\}$). Drops are Oracle minus RAG EM (positive = degradation); Gap is Random minus Hard EM (positive = greater semantic interference from hard negatives). Strict Valid reports the share of outputs satisfying the $\le 10$-word short-answer rule without forbidden prefixes.}
+\caption{Full dose--response trajectory across all three models ($N{=}500$; 3 distractor seeds averaged per question for $n\in\{1,2,4,8\}$). Drops are Oracle minus RAG EM (positive = loss); Gap is Random minus Hard EM (positive = greater topical interference); Strict Valid is the share satisfying $\le 10$ words without boilerplate prefixes. Bold highlights the primary $n{=}8$ dose; Llama-3.1-8B abbreviates Llama-3.1-8B-Instruct.}
 \label{tab:dose_response}
 \end{table*}

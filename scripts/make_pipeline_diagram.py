@@ -140,11 +140,11 @@ def make_pipeline_diagram(
             "2. Validity Guards",
             SLATE_TEAL,
             [
-                "A3 Token-Sequence",
-                "Answer-Leak Filter",
+                "Token-Sequence Leak Filter",
+                "Excludes Gold-Span Leaks",
                 f"Blind Double Audit ({stats['audit_n']} q)",
                 f"$\\kappa = {stats['audit_kappa']:.2f}$ (8 exclusions)",
-                f"D12 2-Pass Freeze (N={stats['main_n']})",
+                f"2-Pass Input Freeze (N={stats['main_n']})",
             ],
         ),
         (
@@ -155,7 +155,7 @@ def make_pipeline_diagram(
                 "Nested $n \\in \\{1, 2, 4, 8\\}$",
                 "Progressive $\\pm 5/10/20\\%$ ctrl",
                 f"Qwen3 tok diff: {stats['tok_diff_pct']:.2f}%",
-                "Shared random gold slot $p$",
+                "Shared gold fraction $p \\in [0,1)$",
             ],
         ),
         (

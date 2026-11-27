@@ -3,7 +3,7 @@
 **Paper Title:** *Does Irrelevant Context Hurt Small Open-Weight RAG Readers? A Pre-Registered Dose--Response Study of Hard Negatives vs. Length-Matched Random Distractors*  
 **Venue Format:** ACL ARR two-column (`\documentclass[11pt]{article}`, `\usepackage[final]{acl}`, `times`, `acl_natbib`)  
 **Main-Body Page Budget:** **6.8--7.0 pages** across Title + Abstract + Sections 1--7 (`sections/01_abstract.tex` through `sections/08_discussion.tex`), strictly within the ACL **5--7 page** main-body limit.  
-**Post-Body Unnumbered Sections (excluded from main-body limit):** `Limitations`, `Ethical Considerations and AI-Tool Disclosure`, `Team Contributions` (`sections/09_limitations_ethics_contrib.tex`, ~0.83 pp), followed by `\bibliography{custom}` (`18` verified entries) and `Appendix A--C` (`sections/10_appendix.tex`, ~2.3 pp).
+**Post-Body Unnumbered Sections (excluded from main-body limit):** `Limitations`, `Ethical Considerations and AI-Tool Disclosure`, `Team Contributions` (`sections/09_limitations_ethics_contrib.tex`, ~0.83 pp), followed by `\bibliography{custom}` (`19` verified entries) and `Appendix A--C` (`sections/10_appendix.tex`, ~2.3 pp).
 
 ---
 
@@ -11,7 +11,7 @@
 
 1. **Zero hand-typed empirical numbers:** Every percentage, drop, gap, CI, $p$-value, sample count, token count, flip count, wall-clock duration, and SHA-256 digest in `report/sections/*.tex` MUST invoke a macro from `report/generated/macros.tex` (lookup: `report/generated/macros_manifest.json`).
 2. **ACL-compliant $p$-value display:** Always cite companion `*PExpr` macros in prose (e.g., `\PrimaryEmHardDropPExpr{}` $\to$ `$p < 0.0001$`, `\PrimaryEmGapPExpr{}` $\to$ `$p = 0.0002$`, `\ExpEmScaleGapCoreHolmPExpr{}` $\to$ `$p_{\text{adj}} = 0.0400$`, `\ExpEmFamilyHardDropFullHolmPExpr{}` $\to$ `$p_{\text{adj}} < 0.0001$`). Never emit literal `$p = 0.0000$` anywhere in prose or tables ($B = 10{,}000$ resamples have resolution $10^{-4}$).
-3. **Verified citations only:** Cite strictly from the 18 verified keys in `report/custom.bib` listed below.
+3. **Verified citations only:** Cite strictly from the 19 verified keys in `report/custom.bib` listed below.
 4. **Scientific precision (per `report/REPORT_RULES.md` §4):**
    - Never label `Llama-3.1-8B-Instruct`'s `>10-word` verbose clause copying as *"hallucination"*.
    - Distinguish the three empirically observed mechanisms: (1) **format-length verbosity penalties (`>10 words`)**, (2) **sibling-entity / attribute substitution**, and (3) **span-boundary over-extension**.
@@ -35,13 +35,13 @@
 | **Sec 7:** Discussion (`08_discussion.tex`) | 280--320 | 0.42 | None | 0.00 | **0.42** |
 | **Main-Body Total (Title + Abstract + Sec 1--7)** | **2,990--3,310** | **4.20** | **5 figures + 5 tables** | **2.58** | **6.78--6.98** |
 | Unnumbered: `Limitations`, `Ethics & AI`, `Contributions` (`09_limitations_ethics_contrib.tex`) | 600--720 | 0.83 | None | 0.00 | 0.83 *(excl.)* |
-| References (`custom.bib`, 18 entries) | -- | ~0.75 | None | 0.00 | ~0.75 *(excl.)* |
+| References (`custom.bib`, 19 entries) | -- | ~0.75 | None | 0.00 | ~0.75 *(excl.)* |
 | **Appendix A--C** (`10_appendix.tex`) | 780--930 | 1.05 | `tab3b_exploratory_full_appendix.tex` (`\ref{tab:exploratory_full}`), `fig1b_dose_response_f1.pdf` (`\ref{fig:dose_response_f1}`) | 1.25 | ~2.30 *(excl.)* |
 
 **Asset Coverage Verification (100% of `report/figures/*.pdf` and `report/generated/tables/*.tex`):**
 - Figures (6/6): `fig0_pipeline_architecture.pdf` (Sec 3), `fig1_dose_response.pdf` (Sec 5), `fig2_primary_h1_qwen3_8b.pdf` (Sec 5), `fig3_scale_and_family_contrasts.pdf` (Sec 5), `fig4_closed_book_stratification.pdf` (Sec 5), `fig1b_dose_response_f1.pdf` (Appendix A).
 - Tables (6/6): `tab1_h1_primary.tex` (Sec 5), `tab2_dose_response.tex` (Sec 5), `tab3_exploratory_summary.tex` (Sec 5), `tab4_mechanisms.tex` (Sec 6), `tab5_failure_taxonomy.tex` (Sec 6), `tab3b_exploratory_full_appendix.tex` (Appendix A).
-- BibTeX Keys (18/18): Every key in `report/custom.bib` is assigned to at least one section below.
+- BibTeX Keys (19/19): Every key in `report/custom.bib` is assigned to at least one section below.
 
 ---
 
@@ -153,7 +153,7 @@
 ### Section 7: Discussion (`report/sections/08_discussion.tex`, `\label{sec:discussion}`)
 - **Budget:** 280--320 words | **0.42 pp** (3 paragraphs)
 - **Figures / Tables:** Cross-references to Tables 1--5 and Figures 1--4
-- **BibTeX Keys:** `lewis2020rag`, `cuconasu2024power`, `yoran2024making`, `shi2023irrelevant`, `liu2024lost`, `levy2024same`, `xie2024adaptive`, `yang2025qwen3`, `grattafiori2024llama3`
+- **BibTeX Keys:** `lewis2020rag`, `cuconasu2024power`, `yoran2024making`, `shi2023irrelevant`, `liu2024lost`, `levy2024same`, `xie2024adaptive`, `yang2025qwen3`, `grattafiori2024llama3`, `yang2018hotpotqa`
 - **Macro Families:** `\PrimaryEmHardDrop`, `\PrimaryEmGap`, `\DoseQwenFourGapEightEm`, `\DoseLlamaEightHardEightDropEm`, `\MechValidQwenEightRandDropEm`, `\MechValidLlamaEightRandDropEm`, `\MechPosQwenFourHardMidEdgeEm`
 - **Paragraph Plan:**
   - **P1 (Reconciling Prior Literature: Semantics vs. Dilution vs. Verbosity, ~105w):** Synthesize how our controlled study reconciles `\citet{cuconasu2024power}`, `\citet{shi2023irrelevant}`, `\citet{levy2024same}`, and `\citet{liu2024lost}`. Under tight token-length matching, topical hard negatives harm `Qwen3-8B` (`\PrimaryEmGap{}` pts gap) and especially `Qwen3-4B` (`\DoseQwenFourGapEightEm{}` pts gap) even when random-passage length dilution vanishes on concise outputs (`\MechValidQwenEightRandDropEm{}` pts). Meanwhile, `Llama-3.1-8B-Instruct` exhibits a qualitatively different profile — heavy length-dilution plus distractor-triggered verbosity (`\DoseLlamaEightHardEightDropEm{}` pts all-row hard drop; `\MechValidLlamaEightRandDropEm{}` pts valid-only random drop) — demonstrating that "RAG distractibility" is not a single monolithic phenomenon across open-weight families (`\cite{yang2025qwen3,grattafiori2024llama3}`).
@@ -209,7 +209,7 @@
 
 ---
 
-## Complete 18-Key BibTeX Coverage Map (`report/custom.bib`)
+## Complete 19-Key BibTeX Coverage Map (`report/custom.bib`)
 
 | BibTeX Key | Assigned Section(s) | Role in Manuscript |
 | :--- | :--- | :--- |
@@ -231,3 +231,4 @@
 | `holm1979simple` | Sec 4, Sec 5, Appendix A | Holm--Bonferroni sequentially rejective multiplicity control |
 | `efron1993bootstrap` | Sec 4 | Non-parametric paired bootstrap resampling & percentile CIs |
 | `dror2018hitchhiker` | Sec 2, Sec 4 | Statistical significance testing & multiplicity discipline in NLP |
+| `yang2018hotpotqa` | Sec 7 | Multi-hop QA benchmark cited for future multi-passage extension |

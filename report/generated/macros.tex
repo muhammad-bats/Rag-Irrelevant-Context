@@ -39,6 +39,17 @@
 \newcommand{\FreezeEligibleReserveN}{39}
 \newcommand{\FreezeIneligibleReserveN}{1}
 \newcommand{\FreezeUnusedReserveN}{21}
+\newcommand{\PilotQwenFourValidPooledPct}{78.28}
+\newcommand{\PilotQwenFourValidRagPct}{81.08}
+\newcommand{\PilotQwenFourInvalidN}{43}
+\newcommand{\PilotQwenFourInvalidOverTenN}{41}
+\newcommand{\PilotValidGatePct}{85.0}
+\newcommand{\PilotQwenEightGapPowerMain}{0.365}
+\newcommand{\StudyPowerTarget}{0.80}
+\newcommand{\StudyPowerExtendN}{800}
+\newcommand{\PilotDroppedRowsN}{6}
+\newcommand{\FreezeSocalPreN}{15}
+\newcommand{\FreezeSocalPostN}{6}
 
 % --- Progressive Length-Matching and Token-Length Parity ---
 \newcommand{\LenMatchPreFreezeFivePctRate}{99.47}
@@ -847,12 +858,12 @@
 \newcommand{\ExpFoneScaleRandDropFullSimCi}{[-2.71, +2.97]}
 \newcommand{\ExpFoneScaleRandDropFullSimLevel}{95.00}
 \newcommand{\ExpFoneFamilyGapEst}{+0.25}
-\newcommand{\ExpFoneFamilyGapCi}{[-1.93, +2.47]}
+\newcommand{\ExpFoneFamilyGapCi}{[-1.92, +2.47]}
 \newcommand{\ExpFoneFamilyGapRawP}{0.8302}
 \newcommand{\ExpFoneFamilyGapRawPExpr}{$p = 0.8302$}
 \newcommand{\ExpFoneFamilyGapCoreHolmP}{0.8634}
 \newcommand{\ExpFoneFamilyGapCoreHolmPExpr}{$p_{\text{adj}} = 0.8634$}
-\newcommand{\ExpFoneFamilyGapCoreSimCi}{[-1.93, +2.47]}
+\newcommand{\ExpFoneFamilyGapCoreSimCi}{[-1.92, +2.47]}
 \newcommand{\ExpFoneFamilyGapFullHolmP}{1.0000}
 \newcommand{\ExpFoneFamilyGapFullHolmPExpr}{$p_{\text{adj}} = 1.0000$}
 \newcommand{\ExpFoneFamilyGapFullSimCi}{[-2.18, +2.79]}
@@ -1381,20 +1392,68 @@
 \newcommand{\MechTertLlamaEightHighGapEm}{+0.20}
 \newcommand{\MechTertLlamaEightHighGapEmCi}{[-3.59, +3.99]}
 \newcommand{\MechTertLlamaEightHighGapFone}{+1.18}
+\newcommand{\MechThreshCutoff}{0.30}
 \newcommand{\MechThreshWeakN}{119}
+\newcommand{\MechThreshWeakCosMean}{0.2619}
+\newcommand{\MechThreshQwenEightWeakHardDropEm}{+8.12}
+\newcommand{\MechThreshQwenEightWeakHardDropEmCi}{[+2.24, +14.01]}
+\newcommand{\MechThreshQwenEightWeakRandDropEm}{+5.04}
+\newcommand{\MechThreshQwenEightWeakRandDropEmCi}{[-0.84, +10.92]}
 \newcommand{\MechThreshQwenEightWeakGapEm}{+3.08}
 \newcommand{\MechThreshQwenEightWeakGapEmCi}{[-0.28, +6.72]}
+\newcommand{\MechThreshQwenEightWeakGapFone}{+2.18}
+\newcommand{\MechThreshQwenFourWeakHardDropEm}{+9.80}
+\newcommand{\MechThreshQwenFourWeakHardDropEmCi}{[+3.36, +16.53]}
+\newcommand{\MechThreshQwenFourWeakRandDropEm}{+3.08}
+\newcommand{\MechThreshQwenFourWeakRandDropEmCi}{[-2.52, +8.96]}
 \newcommand{\MechThreshQwenFourWeakGapEm}{+6.72}
 \newcommand{\MechThreshQwenFourWeakGapEmCi}{[+2.52, +11.20]}
+\newcommand{\MechThreshQwenFourWeakGapFone}{+4.30}
+\newcommand{\MechThreshLlamaEightWeakHardDropEm}{+12.61}
+\newcommand{\MechThreshLlamaEightWeakHardDropEmCi}{[+6.44, +19.05]}
+\newcommand{\MechThreshLlamaEightWeakRandDropEm}{+12.32}
+\newcommand{\MechThreshLlamaEightWeakRandDropEmCi}{[+6.16, +18.77]}
 \newcommand{\MechThreshLlamaEightWeakGapEm}{+0.28}
 \newcommand{\MechThreshLlamaEightWeakGapEmCi}{[-3.36, +4.20]}
+\newcommand{\MechThreshLlamaEightWeakGapFone}{+0.44}
 \newcommand{\MechThreshStrongN}{381}
+\newcommand{\MechThreshStrongCosMean}{0.4105}
+\newcommand{\MechThreshQwenEightStrongHardDropEm}{+7.70}
+\newcommand{\MechThreshQwenEightStrongHardDropEmCi}{[+4.11, +11.37]}
+\newcommand{\MechThreshQwenEightStrongRandDropEm}{+3.50}
+\newcommand{\MechThreshQwenEightStrongRandDropEmCi}{[+0.00, +7.00]}
 \newcommand{\MechThreshQwenEightStrongGapEm}{+4.20}
 \newcommand{\MechThreshQwenEightStrongGapEmCi}{[+1.84, +6.56]}
+\newcommand{\MechThreshQwenEightStrongGapFone}{+3.26}
+\newcommand{\MechThreshQwenFourStrongHardDropEm}{+11.02}
+\newcommand{\MechThreshQwenFourStrongHardDropEmCi}{[+7.17, +14.96]}
+\newcommand{\MechThreshQwenFourStrongRandDropEm}{+2.80}
+\newcommand{\MechThreshQwenFourStrongRandDropEmCi}{[-0.61, +6.21]}
 \newcommand{\MechThreshQwenFourStrongGapEm}{+8.22}
 \newcommand{\MechThreshQwenFourStrongGapEmCi}{[+5.42, +11.20]}
+\newcommand{\MechThreshQwenFourStrongGapFone}{+7.24}
+\newcommand{\MechThreshLlamaEightStrongHardDropEm}{+18.37}
+\newcommand{\MechThreshLlamaEightStrongHardDropEmCi}{[+14.44, +22.31]}
+\newcommand{\MechThreshLlamaEightStrongRandDropEm}{+14.79}
+\newcommand{\MechThreshLlamaEightStrongRandDropEmCi}{[+11.20, +18.46]}
 \newcommand{\MechThreshLlamaEightStrongGapEm}{+3.59}
 \newcommand{\MechThreshLlamaEightStrongGapEmCi}{[+0.79, +6.39]}
+\newcommand{\MechThreshLlamaEightStrongGapFone}{+3.47}
+\newcommand{\HardPoolOverallSameArtPct}{63.63}
+\newcommand{\HardPoolOverallCrossArtPct}{36.37}
+\newcommand{\HardPoolOverallSameArtCount}{7,636}
+\newcommand{\HardPoolOverallCrossArtCount}{4,364}
+\newcommand{\HardPoolOverallTotalSlots}{12,000}
+\newcommand{\HardPoolStrongSameArtPct}{75.26}
+\newcommand{\HardPoolStrongCrossArtPct}{24.74}
+\newcommand{\HardPoolStrongSameArtCount}{6,882}
+\newcommand{\HardPoolStrongCrossArtCount}{2,262}
+\newcommand{\HardPoolStrongTotalSlots}{9,144}
+\newcommand{\HardPoolWeakSameArtPct}{26.40}
+\newcommand{\HardPoolWeakCrossArtPct}{73.60}
+\newcommand{\HardPoolWeakSameArtCount}{754}
+\newcommand{\HardPoolWeakCrossArtCount}{2,102}
+\newcommand{\HardPoolWeakTotalSlots}{2,856}
 \newcommand{\FlipOracleCorrectN}{355}
 \newcommand{\FlipAnySeedN}{93}
 \newcommand{\FlipStrictThreeSeedN}{32}
@@ -1406,3 +1465,7 @@
 \newcommand{\FlipAnyRandGtHardN}{53}
 \newcommand{\FlipSampledN}{20}
 \newcommand{\FlipSampledRandAllCorrectN}{3}
+\newcommand{\FlipTaxSubN}{5}
+\newcommand{\FlipTaxVerboseN}{5}
+\newcommand{\FlipTaxBoundaryN}{7}
+\newcommand{\FlipTaxParaphraseN}{3}

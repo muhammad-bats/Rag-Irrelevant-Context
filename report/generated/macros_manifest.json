@@ -1,6 +1,6 @@
 {
   "generator": "scripts/export_paper_assets.py",
-  "macro_count": 1389,
+  "macro_count": 1452,
   "macros": {
     "StudyMainN": {
       "macro": "\\StudyMainN",
@@ -289,6 +289,94 @@
       "source_file": "data/frozen/manifest.json",
       "source_field": "counts.unused_reserve",
       "description": "Unused eligible reserve questions remaining after freeze"
+    },
+    "PilotQwenFourValidPooledPct": {
+      "macro": "\\PilotQwenFourValidPooledPct",
+      "value": "78.28",
+      "numeric": 78.2828,
+      "source_file": "results/pilot/Qwen3-4B__*.jsonl",
+      "source_field": "pooled_4_units.valid_pct",
+      "description": "Qwen3-4B pilot strict valid-answer rate pooled across all 4 units (155/198)"
+    },
+    "PilotQwenFourValidRagPct": {
+      "macro": "\\PilotQwenFourValidRagPct",
+      "value": "81.08",
+      "numeric": 81.0811,
+      "source_file": "results/pilot/Qwen3-4B__*.jsonl",
+      "source_field": "pooled_3_context_units.valid_pct",
+      "description": "Qwen3-4B pilot strict valid-answer rate pooled across 3 context-bearing units (oracle + hard + random, 120/148)"
+    },
+    "PilotQwenFourInvalidN": {
+      "macro": "\\PilotQwenFourInvalidN",
+      "value": "43",
+      "numeric": 43,
+      "source_file": "results/pilot/Qwen3-4B__*.jsonl",
+      "source_field": "pooled_4_units.invalid_count",
+      "description": "Qwen3-4B pilot total invalid rows across all 4 units"
+    },
+    "PilotQwenFourInvalidOverTenN": {
+      "macro": "\\PilotQwenFourInvalidOverTenN",
+      "value": "41",
+      "numeric": 41,
+      "source_file": "results/pilot/Qwen3-4B__*.jsonl",
+      "source_field": "pooled_4_units.over_10_words_only_count",
+      "description": "Qwen3-4B pilot invalid rows exceeding 10 words only (excluding 2 both->10w-and-prefix rows)"
+    },
+    "PilotValidGatePct": {
+      "macro": "\\PilotValidGatePct",
+      "value": "85.0",
+      "numeric": 85.0,
+      "source_file": "scripts/evaluate_pilot.py + results/pilot/acceptance_report.md",
+      "source_field": "VALID_RATE_MIN_PCT",
+      "description": "Fixed pre-registered pilot valid-short-answer acceptance threshold (%)"
+    },
+    "PilotQwenEightGapPowerMain": {
+      "macro": "\\PilotQwenEightGapPowerMain",
+      "value": "0.365",
+      "numeric": 0.365,
+      "source_file": "results/pilot/acceptance_report.md",
+      "source_field": "power_table.Qwen3-8B.power_gap_n500",
+      "description": "Single-seed pilot power estimate for Qwen3-8B 3-pt gap at N=500"
+    },
+    "StudyPowerTarget": {
+      "macro": "\\StudyPowerTarget",
+      "value": "0.80",
+      "numeric": 0.8,
+      "source_file": "configs/prereg.yaml",
+      "source_field": "power_rule.if_power_below",
+      "description": "Pre-registered statistical power target for the N-extension rule"
+    },
+    "StudyPowerExtendN": {
+      "macro": "\\StudyPowerExtendN",
+      "value": "800",
+      "numeric": 800,
+      "source_file": "configs/prereg.yaml",
+      "source_field": "power_rule.extend_primary_comparison_to",
+      "description": "Pre-registered extended sample size N under the power rule"
+    },
+    "PilotDroppedRowsN": {
+      "macro": "\\PilotDroppedRowsN",
+      "value": "6",
+      "numeric": 6,
+      "source_file": "results/pilot/*.jsonl + configs/prereg.yaml",
+      "source_field": "12*pilot_questions - actual_pilot_rows",
+      "description": "Pilot generations dropped (1 pilot question missing seed-0 length match x 3 models x 2 distractor types)"
+    },
+    "FreezeSocalPreN": {
+      "macro": "\\FreezeSocalPreN",
+      "value": "15",
+      "numeric": 15,
+      "source_file": "data/sampling/main.json + data/frozen/freeze_report.md",
+      "source_field": "count(article_title=='Southern_California') pre-freeze",
+      "description": "Southern_California question count in initial main split before freeze"
+    },
+    "FreezeSocalPostN": {
+      "macro": "\\FreezeSocalPostN",
+      "value": "6",
+      "numeric": 6,
+      "source_file": "data/frozen/main.json + data/frozen/freeze_report.md",
+      "source_field": "count(article_title=='Southern_California') post-freeze",
+      "description": "Southern_California question count in frozen main split after Pass-2 cross-article replacement"
     },
     "LenMatchPreFreezeFivePctRate": {
       "macro": "\\LenMatchPreFreezeFivePctRate",
@@ -5496,7 +5584,7 @@
       "numeric": null,
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "exact_match.scale_gap.holm_core_gap_ci",
-      "description": "Exploratory n=8 exact_match scale_gap Core Gap Holm simultaneous CI"
+      "description": "Exploratory n=8 exact_match scale_gap Core Gap Holm step-level CI"
     },
     "ExpEmScaleGapFullHolmP": {
       "macro": "\\ExpEmScaleGapFullHolmP",
@@ -5520,7 +5608,7 @@
       "numeric": null,
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "exact_match.scale_gap.holm_full_ci",
-      "description": "Exploratory n=8 exact_match scale_gap Full Holm simultaneous CI"
+      "description": "Exploratory n=8 exact_match scale_gap Full Holm step-level CI"
     },
     "ExpEmScaleGapFullSimLevel": {
       "macro": "\\ExpEmScaleGapFullSimLevel",
@@ -5584,7 +5672,7 @@
       "numeric": null,
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "exact_match.scale_hard_drop.holm_full_ci",
-      "description": "Exploratory n=8 exact_match scale_hard_drop Full Holm simultaneous CI"
+      "description": "Exploratory n=8 exact_match scale_hard_drop Full Holm step-level CI"
     },
     "ExpEmScaleHardDropFullSimLevel": {
       "macro": "\\ExpEmScaleHardDropFullSimLevel",
@@ -5648,7 +5736,7 @@
       "numeric": null,
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "exact_match.scale_random_drop.holm_full_ci",
-      "description": "Exploratory n=8 exact_match scale_random_drop Full Holm simultaneous CI"
+      "description": "Exploratory n=8 exact_match scale_random_drop Full Holm step-level CI"
     },
     "ExpEmScaleRandDropFullSimLevel": {
       "macro": "\\ExpEmScaleRandDropFullSimLevel",
@@ -5712,7 +5800,7 @@
       "numeric": null,
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "exact_match.family_gap.holm_core_gap_ci",
-      "description": "Exploratory n=8 exact_match family_gap Core Gap Holm simultaneous CI"
+      "description": "Exploratory n=8 exact_match family_gap Core Gap Holm step-level CI"
     },
     "ExpEmFamilyGapFullHolmP": {
       "macro": "\\ExpEmFamilyGapFullHolmP",
@@ -5736,7 +5824,7 @@
       "numeric": null,
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "exact_match.family_gap.holm_full_ci",
-      "description": "Exploratory n=8 exact_match family_gap Full Holm simultaneous CI"
+      "description": "Exploratory n=8 exact_match family_gap Full Holm step-level CI"
     },
     "ExpEmFamilyGapFullSimLevel": {
       "macro": "\\ExpEmFamilyGapFullSimLevel",
@@ -5800,7 +5888,7 @@
       "numeric": null,
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "exact_match.family_hard_drop.holm_full_ci",
-      "description": "Exploratory n=8 exact_match family_hard_drop Full Holm simultaneous CI"
+      "description": "Exploratory n=8 exact_match family_hard_drop Full Holm step-level CI"
     },
     "ExpEmFamilyHardDropFullSimLevel": {
       "macro": "\\ExpEmFamilyHardDropFullSimLevel",
@@ -5864,7 +5952,7 @@
       "numeric": null,
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "exact_match.family_random_drop.holm_full_ci",
-      "description": "Exploratory n=8 exact_match family_random_drop Full Holm simultaneous CI"
+      "description": "Exploratory n=8 exact_match family_random_drop Full Holm step-level CI"
     },
     "ExpEmFamilyRandDropFullSimLevel": {
       "macro": "\\ExpEmFamilyRandDropFullSimLevel",
@@ -6504,7 +6592,7 @@
       "numeric": null,
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "token_f1.scale_gap.holm_core_gap_ci",
-      "description": "Exploratory n=8 token_f1 scale_gap Core Gap Holm simultaneous CI"
+      "description": "Exploratory n=8 token_f1 scale_gap Core Gap Holm step-level CI"
     },
     "ExpFoneScaleGapFullHolmP": {
       "macro": "\\ExpFoneScaleGapFullHolmP",
@@ -6528,7 +6616,7 @@
       "numeric": null,
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "token_f1.scale_gap.holm_full_ci",
-      "description": "Exploratory n=8 token_f1 scale_gap Full Holm simultaneous CI"
+      "description": "Exploratory n=8 token_f1 scale_gap Full Holm step-level CI"
     },
     "ExpFoneScaleGapFullSimLevel": {
       "macro": "\\ExpFoneScaleGapFullSimLevel",
@@ -6592,7 +6680,7 @@
       "numeric": null,
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "token_f1.scale_hard_drop.holm_full_ci",
-      "description": "Exploratory n=8 token_f1 scale_hard_drop Full Holm simultaneous CI"
+      "description": "Exploratory n=8 token_f1 scale_hard_drop Full Holm step-level CI"
     },
     "ExpFoneScaleHardDropFullSimLevel": {
       "macro": "\\ExpFoneScaleHardDropFullSimLevel",
@@ -6656,7 +6744,7 @@
       "numeric": null,
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "token_f1.scale_random_drop.holm_full_ci",
-      "description": "Exploratory n=8 token_f1 scale_random_drop Full Holm simultaneous CI"
+      "description": "Exploratory n=8 token_f1 scale_random_drop Full Holm step-level CI"
     },
     "ExpFoneScaleRandDropFullSimLevel": {
       "macro": "\\ExpFoneScaleRandDropFullSimLevel",
@@ -6676,7 +6764,7 @@
     },
     "ExpFoneFamilyGapCi": {
       "macro": "\\ExpFoneFamilyGapCi",
-      "value": "[-1.93, +2.47]",
+      "value": "[-1.92, +2.47]",
       "numeric": null,
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "token_f1.family_gap.ci",
@@ -6716,11 +6804,11 @@
     },
     "ExpFoneFamilyGapCoreSimCi": {
       "macro": "\\ExpFoneFamilyGapCoreSimCi",
-      "value": "[-1.93, +2.47]",
+      "value": "[-1.92, +2.47]",
       "numeric": null,
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "token_f1.family_gap.holm_core_gap_ci",
-      "description": "Exploratory n=8 token_f1 family_gap Core Gap Holm simultaneous CI"
+      "description": "Exploratory n=8 token_f1 family_gap Core Gap Holm step-level CI"
     },
     "ExpFoneFamilyGapFullHolmP": {
       "macro": "\\ExpFoneFamilyGapFullHolmP",
@@ -6744,7 +6832,7 @@
       "numeric": null,
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "token_f1.family_gap.holm_full_ci",
-      "description": "Exploratory n=8 token_f1 family_gap Full Holm simultaneous CI"
+      "description": "Exploratory n=8 token_f1 family_gap Full Holm step-level CI"
     },
     "ExpFoneFamilyGapFullSimLevel": {
       "macro": "\\ExpFoneFamilyGapFullSimLevel",
@@ -6808,7 +6896,7 @@
       "numeric": null,
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "token_f1.family_hard_drop.holm_full_ci",
-      "description": "Exploratory n=8 token_f1 family_hard_drop Full Holm simultaneous CI"
+      "description": "Exploratory n=8 token_f1 family_hard_drop Full Holm step-level CI"
     },
     "ExpFoneFamilyHardDropFullSimLevel": {
       "macro": "\\ExpFoneFamilyHardDropFullSimLevel",
@@ -6872,7 +6960,7 @@
       "numeric": null,
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "token_f1.family_random_drop.holm_full_ci",
-      "description": "Exploratory n=8 token_f1 family_random_drop Full Holm simultaneous CI"
+      "description": "Exploratory n=8 token_f1 family_random_drop Full Holm step-level CI"
     },
     "ExpFoneFamilyRandDropFullSimLevel": {
       "macro": "\\ExpFoneFamilyRandDropFullSimLevel",
@@ -10914,6 +11002,14 @@
       "source_field": "retrieval_hardness_tertile.Llama-3.1-8B-Instruct.Tertile 3 (Highest Similarity).gap_f1_pts",
       "description": "Llama-3.1-8B-Instruct Tertile 3 (Highest Similarity) Gap F1 (pts)"
     },
+    "MechThreshCutoff": {
+      "macro": "\\MechThreshCutoff",
+      "value": "0.30",
+      "numeric": 0.3,
+      "source_file": "results/analysis/mechanism_diagnostics.csv",
+      "source_field": "retrieval_hardness_threshold.cutoff",
+      "description": "Post-hoc exploratory mean cosine similarity cut-off separating weak (<0.30) and strong (>=0.30) hard pools"
+    },
     "MechThreshWeakN": {
       "macro": "\\MechThreshWeakN",
       "value": "119",
@@ -10921,6 +11017,46 @@
       "source_file": "results/analysis/mechanism_diagnostics.csv",
       "source_field": "retrieval_hardness_threshold.Threshold < 0.30 (Weak Hard Pool).n_units",
       "description": "Question count for Threshold < 0.30 (Weak Hard Pool)"
+    },
+    "MechThreshWeakCosMean": {
+      "macro": "\\MechThreshWeakCosMean",
+      "value": "0.2619",
+      "numeric": 0.2619,
+      "source_file": "results/analysis/mechanism_diagnostics.csv",
+      "source_field": "retrieval_hardness_threshold.Threshold < 0.30 (Weak Hard Pool).score_mean",
+      "description": "Mean hard-negative cosine similarity for Threshold < 0.30 (Weak Hard Pool)"
+    },
+    "MechThreshQwenEightWeakHardDropEm": {
+      "macro": "\\MechThreshQwenEightWeakHardDropEm",
+      "value": "+8.12",
+      "numeric": 8.1232,
+      "source_file": "results/analysis/mechanism_diagnostics.csv",
+      "source_field": "retrieval_hardness_threshold.Qwen3-8B.Threshold < 0.30 (Weak Hard Pool).hard_drop_em_pts",
+      "description": "Qwen3-8B Threshold < 0.30 (Weak Hard Pool) Hard Drop EM (pts)"
+    },
+    "MechThreshQwenEightWeakHardDropEmCi": {
+      "macro": "\\MechThreshQwenEightWeakHardDropEmCi",
+      "value": "[+2.24, +14.01]",
+      "numeric": null,
+      "source_file": "results/analysis/mechanism_diagnostics.csv",
+      "source_field": "retrieval_hardness_threshold.Qwen3-8B.Threshold < 0.30 (Weak Hard Pool).hard_drop_em_ci",
+      "description": "Qwen3-8B Threshold < 0.30 (Weak Hard Pool) Hard Drop EM 95% CI"
+    },
+    "MechThreshQwenEightWeakRandDropEm": {
+      "macro": "\\MechThreshQwenEightWeakRandDropEm",
+      "value": "+5.04",
+      "numeric": 5.042,
+      "source_file": "results/analysis/mechanism_diagnostics.csv",
+      "source_field": "retrieval_hardness_threshold.Qwen3-8B.Threshold < 0.30 (Weak Hard Pool).random_drop_em_pts",
+      "description": "Qwen3-8B Threshold < 0.30 (Weak Hard Pool) Random Drop EM (pts)"
+    },
+    "MechThreshQwenEightWeakRandDropEmCi": {
+      "macro": "\\MechThreshQwenEightWeakRandDropEmCi",
+      "value": "[-0.84, +10.92]",
+      "numeric": null,
+      "source_file": "results/analysis/mechanism_diagnostics.csv",
+      "source_field": "retrieval_hardness_threshold.Qwen3-8B.Threshold < 0.30 (Weak Hard Pool).random_drop_em_ci",
+      "description": "Qwen3-8B Threshold < 0.30 (Weak Hard Pool) Random Drop EM 95% CI"
     },
     "MechThreshQwenEightWeakGapEm": {
       "macro": "\\MechThreshQwenEightWeakGapEm",
@@ -10938,6 +11074,46 @@
       "source_field": "retrieval_hardness_threshold.Qwen3-8B.Threshold < 0.30 (Weak Hard Pool).gap_em_ci",
       "description": "Qwen3-8B Threshold < 0.30 (Weak Hard Pool) Gap EM 95% CI"
     },
+    "MechThreshQwenEightWeakGapFone": {
+      "macro": "\\MechThreshQwenEightWeakGapFone",
+      "value": "+2.18",
+      "numeric": 2.1783,
+      "source_file": "results/analysis/mechanism_diagnostics.csv",
+      "source_field": "retrieval_hardness_threshold.Qwen3-8B.Threshold < 0.30 (Weak Hard Pool).gap_f1_pts",
+      "description": "Qwen3-8B Threshold < 0.30 (Weak Hard Pool) Gap F1 (pts)"
+    },
+    "MechThreshQwenFourWeakHardDropEm": {
+      "macro": "\\MechThreshQwenFourWeakHardDropEm",
+      "value": "+9.80",
+      "numeric": 9.8039,
+      "source_file": "results/analysis/mechanism_diagnostics.csv",
+      "source_field": "retrieval_hardness_threshold.Qwen3-4B.Threshold < 0.30 (Weak Hard Pool).hard_drop_em_pts",
+      "description": "Qwen3-4B Threshold < 0.30 (Weak Hard Pool) Hard Drop EM (pts)"
+    },
+    "MechThreshQwenFourWeakHardDropEmCi": {
+      "macro": "\\MechThreshQwenFourWeakHardDropEmCi",
+      "value": "[+3.36, +16.53]",
+      "numeric": null,
+      "source_file": "results/analysis/mechanism_diagnostics.csv",
+      "source_field": "retrieval_hardness_threshold.Qwen3-4B.Threshold < 0.30 (Weak Hard Pool).hard_drop_em_ci",
+      "description": "Qwen3-4B Threshold < 0.30 (Weak Hard Pool) Hard Drop EM 95% CI"
+    },
+    "MechThreshQwenFourWeakRandDropEm": {
+      "macro": "\\MechThreshQwenFourWeakRandDropEm",
+      "value": "+3.08",
+      "numeric": 3.0812,
+      "source_file": "results/analysis/mechanism_diagnostics.csv",
+      "source_field": "retrieval_hardness_threshold.Qwen3-4B.Threshold < 0.30 (Weak Hard Pool).random_drop_em_pts",
+      "description": "Qwen3-4B Threshold < 0.30 (Weak Hard Pool) Random Drop EM (pts)"
+    },
+    "MechThreshQwenFourWeakRandDropEmCi": {
+      "macro": "\\MechThreshQwenFourWeakRandDropEmCi",
+      "value": "[-2.52, +8.96]",
+      "numeric": null,
+      "source_file": "results/analysis/mechanism_diagnostics.csv",
+      "source_field": "retrieval_hardness_threshold.Qwen3-4B.Threshold < 0.30 (Weak Hard Pool).random_drop_em_ci",
+      "description": "Qwen3-4B Threshold < 0.30 (Weak Hard Pool) Random Drop EM 95% CI"
+    },
     "MechThreshQwenFourWeakGapEm": {
       "macro": "\\MechThreshQwenFourWeakGapEm",
       "value": "+6.72",
@@ -10953,6 +11129,46 @@
       "source_file": "results/analysis/mechanism_diagnostics.csv",
       "source_field": "retrieval_hardness_threshold.Qwen3-4B.Threshold < 0.30 (Weak Hard Pool).gap_em_ci",
       "description": "Qwen3-4B Threshold < 0.30 (Weak Hard Pool) Gap EM 95% CI"
+    },
+    "MechThreshQwenFourWeakGapFone": {
+      "macro": "\\MechThreshQwenFourWeakGapFone",
+      "value": "+4.30",
+      "numeric": 4.2975,
+      "source_file": "results/analysis/mechanism_diagnostics.csv",
+      "source_field": "retrieval_hardness_threshold.Qwen3-4B.Threshold < 0.30 (Weak Hard Pool).gap_f1_pts",
+      "description": "Qwen3-4B Threshold < 0.30 (Weak Hard Pool) Gap F1 (pts)"
+    },
+    "MechThreshLlamaEightWeakHardDropEm": {
+      "macro": "\\MechThreshLlamaEightWeakHardDropEm",
+      "value": "+12.61",
+      "numeric": 12.605,
+      "source_file": "results/analysis/mechanism_diagnostics.csv",
+      "source_field": "retrieval_hardness_threshold.Llama-3.1-8B-Instruct.Threshold < 0.30 (Weak Hard Pool).hard_drop_em_pts",
+      "description": "Llama-3.1-8B-Instruct Threshold < 0.30 (Weak Hard Pool) Hard Drop EM (pts)"
+    },
+    "MechThreshLlamaEightWeakHardDropEmCi": {
+      "macro": "\\MechThreshLlamaEightWeakHardDropEmCi",
+      "value": "[+6.44, +19.05]",
+      "numeric": null,
+      "source_file": "results/analysis/mechanism_diagnostics.csv",
+      "source_field": "retrieval_hardness_threshold.Llama-3.1-8B-Instruct.Threshold < 0.30 (Weak Hard Pool).hard_drop_em_ci",
+      "description": "Llama-3.1-8B-Instruct Threshold < 0.30 (Weak Hard Pool) Hard Drop EM 95% CI"
+    },
+    "MechThreshLlamaEightWeakRandDropEm": {
+      "macro": "\\MechThreshLlamaEightWeakRandDropEm",
+      "value": "+12.32",
+      "numeric": 12.3249,
+      "source_file": "results/analysis/mechanism_diagnostics.csv",
+      "source_field": "retrieval_hardness_threshold.Llama-3.1-8B-Instruct.Threshold < 0.30 (Weak Hard Pool).random_drop_em_pts",
+      "description": "Llama-3.1-8B-Instruct Threshold < 0.30 (Weak Hard Pool) Random Drop EM (pts)"
+    },
+    "MechThreshLlamaEightWeakRandDropEmCi": {
+      "macro": "\\MechThreshLlamaEightWeakRandDropEmCi",
+      "value": "[+6.16, +18.77]",
+      "numeric": null,
+      "source_file": "results/analysis/mechanism_diagnostics.csv",
+      "source_field": "retrieval_hardness_threshold.Llama-3.1-8B-Instruct.Threshold < 0.30 (Weak Hard Pool).random_drop_em_ci",
+      "description": "Llama-3.1-8B-Instruct Threshold < 0.30 (Weak Hard Pool) Random Drop EM 95% CI"
     },
     "MechThreshLlamaEightWeakGapEm": {
       "macro": "\\MechThreshLlamaEightWeakGapEm",
@@ -10970,6 +11186,14 @@
       "source_field": "retrieval_hardness_threshold.Llama-3.1-8B-Instruct.Threshold < 0.30 (Weak Hard Pool).gap_em_ci",
       "description": "Llama-3.1-8B-Instruct Threshold < 0.30 (Weak Hard Pool) Gap EM 95% CI"
     },
+    "MechThreshLlamaEightWeakGapFone": {
+      "macro": "\\MechThreshLlamaEightWeakGapFone",
+      "value": "+0.44",
+      "numeric": 0.4422,
+      "source_file": "results/analysis/mechanism_diagnostics.csv",
+      "source_field": "retrieval_hardness_threshold.Llama-3.1-8B-Instruct.Threshold < 0.30 (Weak Hard Pool).gap_f1_pts",
+      "description": "Llama-3.1-8B-Instruct Threshold < 0.30 (Weak Hard Pool) Gap F1 (pts)"
+    },
     "MechThreshStrongN": {
       "macro": "\\MechThreshStrongN",
       "value": "381",
@@ -10977,6 +11201,46 @@
       "source_file": "results/analysis/mechanism_diagnostics.csv",
       "source_field": "retrieval_hardness_threshold.Threshold >= 0.30 (Strong Hard Pool).n_units",
       "description": "Question count for Threshold >= 0.30 (Strong Hard Pool)"
+    },
+    "MechThreshStrongCosMean": {
+      "macro": "\\MechThreshStrongCosMean",
+      "value": "0.4105",
+      "numeric": 0.4105,
+      "source_file": "results/analysis/mechanism_diagnostics.csv",
+      "source_field": "retrieval_hardness_threshold.Threshold >= 0.30 (Strong Hard Pool).score_mean",
+      "description": "Mean hard-negative cosine similarity for Threshold >= 0.30 (Strong Hard Pool)"
+    },
+    "MechThreshQwenEightStrongHardDropEm": {
+      "macro": "\\MechThreshQwenEightStrongHardDropEm",
+      "value": "+7.70",
+      "numeric": 7.699,
+      "source_file": "results/analysis/mechanism_diagnostics.csv",
+      "source_field": "retrieval_hardness_threshold.Qwen3-8B.Threshold >= 0.30 (Strong Hard Pool).hard_drop_em_pts",
+      "description": "Qwen3-8B Threshold >= 0.30 (Strong Hard Pool) Hard Drop EM (pts)"
+    },
+    "MechThreshQwenEightStrongHardDropEmCi": {
+      "macro": "\\MechThreshQwenEightStrongHardDropEmCi",
+      "value": "[+4.11, +11.37]",
+      "numeric": null,
+      "source_file": "results/analysis/mechanism_diagnostics.csv",
+      "source_field": "retrieval_hardness_threshold.Qwen3-8B.Threshold >= 0.30 (Strong Hard Pool).hard_drop_em_ci",
+      "description": "Qwen3-8B Threshold >= 0.30 (Strong Hard Pool) Hard Drop EM 95% CI"
+    },
+    "MechThreshQwenEightStrongRandDropEm": {
+      "macro": "\\MechThreshQwenEightStrongRandDropEm",
+      "value": "+3.50",
+      "numeric": 3.4996,
+      "source_file": "results/analysis/mechanism_diagnostics.csv",
+      "source_field": "retrieval_hardness_threshold.Qwen3-8B.Threshold >= 0.30 (Strong Hard Pool).random_drop_em_pts",
+      "description": "Qwen3-8B Threshold >= 0.30 (Strong Hard Pool) Random Drop EM (pts)"
+    },
+    "MechThreshQwenEightStrongRandDropEmCi": {
+      "macro": "\\MechThreshQwenEightStrongRandDropEmCi",
+      "value": "[+0.00, +7.00]",
+      "numeric": null,
+      "source_file": "results/analysis/mechanism_diagnostics.csv",
+      "source_field": "retrieval_hardness_threshold.Qwen3-8B.Threshold >= 0.30 (Strong Hard Pool).random_drop_em_ci",
+      "description": "Qwen3-8B Threshold >= 0.30 (Strong Hard Pool) Random Drop EM 95% CI"
     },
     "MechThreshQwenEightStrongGapEm": {
       "macro": "\\MechThreshQwenEightStrongGapEm",
@@ -10994,6 +11258,46 @@
       "source_field": "retrieval_hardness_threshold.Qwen3-8B.Threshold >= 0.30 (Strong Hard Pool).gap_em_ci",
       "description": "Qwen3-8B Threshold >= 0.30 (Strong Hard Pool) Gap EM 95% CI"
     },
+    "MechThreshQwenEightStrongGapFone": {
+      "macro": "\\MechThreshQwenEightStrongGapFone",
+      "value": "+3.26",
+      "numeric": 3.2621,
+      "source_file": "results/analysis/mechanism_diagnostics.csv",
+      "source_field": "retrieval_hardness_threshold.Qwen3-8B.Threshold >= 0.30 (Strong Hard Pool).gap_f1_pts",
+      "description": "Qwen3-8B Threshold >= 0.30 (Strong Hard Pool) Gap F1 (pts)"
+    },
+    "MechThreshQwenFourStrongHardDropEm": {
+      "macro": "\\MechThreshQwenFourStrongHardDropEm",
+      "value": "+11.02",
+      "numeric": 11.0236,
+      "source_file": "results/analysis/mechanism_diagnostics.csv",
+      "source_field": "retrieval_hardness_threshold.Qwen3-4B.Threshold >= 0.30 (Strong Hard Pool).hard_drop_em_pts",
+      "description": "Qwen3-4B Threshold >= 0.30 (Strong Hard Pool) Hard Drop EM (pts)"
+    },
+    "MechThreshQwenFourStrongHardDropEmCi": {
+      "macro": "\\MechThreshQwenFourStrongHardDropEmCi",
+      "value": "[+7.17, +14.96]",
+      "numeric": null,
+      "source_file": "results/analysis/mechanism_diagnostics.csv",
+      "source_field": "retrieval_hardness_threshold.Qwen3-4B.Threshold >= 0.30 (Strong Hard Pool).hard_drop_em_ci",
+      "description": "Qwen3-4B Threshold >= 0.30 (Strong Hard Pool) Hard Drop EM 95% CI"
+    },
+    "MechThreshQwenFourStrongRandDropEm": {
+      "macro": "\\MechThreshQwenFourStrongRandDropEm",
+      "value": "+2.80",
+      "numeric": 2.7997,
+      "source_file": "results/analysis/mechanism_diagnostics.csv",
+      "source_field": "retrieval_hardness_threshold.Qwen3-4B.Threshold >= 0.30 (Strong Hard Pool).random_drop_em_pts",
+      "description": "Qwen3-4B Threshold >= 0.30 (Strong Hard Pool) Random Drop EM (pts)"
+    },
+    "MechThreshQwenFourStrongRandDropEmCi": {
+      "macro": "\\MechThreshQwenFourStrongRandDropEmCi",
+      "value": "[-0.61, +6.21]",
+      "numeric": null,
+      "source_file": "results/analysis/mechanism_diagnostics.csv",
+      "source_field": "retrieval_hardness_threshold.Qwen3-4B.Threshold >= 0.30 (Strong Hard Pool).random_drop_em_ci",
+      "description": "Qwen3-4B Threshold >= 0.30 (Strong Hard Pool) Random Drop EM 95% CI"
+    },
     "MechThreshQwenFourStrongGapEm": {
       "macro": "\\MechThreshQwenFourStrongGapEm",
       "value": "+8.22",
@@ -11010,6 +11314,46 @@
       "source_field": "retrieval_hardness_threshold.Qwen3-4B.Threshold >= 0.30 (Strong Hard Pool).gap_em_ci",
       "description": "Qwen3-4B Threshold >= 0.30 (Strong Hard Pool) Gap EM 95% CI"
     },
+    "MechThreshQwenFourStrongGapFone": {
+      "macro": "\\MechThreshQwenFourStrongGapFone",
+      "value": "+7.24",
+      "numeric": 7.2424,
+      "source_file": "results/analysis/mechanism_diagnostics.csv",
+      "source_field": "retrieval_hardness_threshold.Qwen3-4B.Threshold >= 0.30 (Strong Hard Pool).gap_f1_pts",
+      "description": "Qwen3-4B Threshold >= 0.30 (Strong Hard Pool) Gap F1 (pts)"
+    },
+    "MechThreshLlamaEightStrongHardDropEm": {
+      "macro": "\\MechThreshLlamaEightStrongHardDropEm",
+      "value": "+18.37",
+      "numeric": 18.3727,
+      "source_file": "results/analysis/mechanism_diagnostics.csv",
+      "source_field": "retrieval_hardness_threshold.Llama-3.1-8B-Instruct.Threshold >= 0.30 (Strong Hard Pool).hard_drop_em_pts",
+      "description": "Llama-3.1-8B-Instruct Threshold >= 0.30 (Strong Hard Pool) Hard Drop EM (pts)"
+    },
+    "MechThreshLlamaEightStrongHardDropEmCi": {
+      "macro": "\\MechThreshLlamaEightStrongHardDropEmCi",
+      "value": "[+14.44, +22.31]",
+      "numeric": null,
+      "source_file": "results/analysis/mechanism_diagnostics.csv",
+      "source_field": "retrieval_hardness_threshold.Llama-3.1-8B-Instruct.Threshold >= 0.30 (Strong Hard Pool).hard_drop_em_ci",
+      "description": "Llama-3.1-8B-Instruct Threshold >= 0.30 (Strong Hard Pool) Hard Drop EM 95% CI"
+    },
+    "MechThreshLlamaEightStrongRandDropEm": {
+      "macro": "\\MechThreshLlamaEightStrongRandDropEm",
+      "value": "+14.79",
+      "numeric": 14.7857,
+      "source_file": "results/analysis/mechanism_diagnostics.csv",
+      "source_field": "retrieval_hardness_threshold.Llama-3.1-8B-Instruct.Threshold >= 0.30 (Strong Hard Pool).random_drop_em_pts",
+      "description": "Llama-3.1-8B-Instruct Threshold >= 0.30 (Strong Hard Pool) Random Drop EM (pts)"
+    },
+    "MechThreshLlamaEightStrongRandDropEmCi": {
+      "macro": "\\MechThreshLlamaEightStrongRandDropEmCi",
+      "value": "[+11.20, +18.46]",
+      "numeric": null,
+      "source_file": "results/analysis/mechanism_diagnostics.csv",
+      "source_field": "retrieval_hardness_threshold.Llama-3.1-8B-Instruct.Threshold >= 0.30 (Strong Hard Pool).random_drop_em_ci",
+      "description": "Llama-3.1-8B-Instruct Threshold >= 0.30 (Strong Hard Pool) Random Drop EM 95% CI"
+    },
     "MechThreshLlamaEightStrongGapEm": {
       "macro": "\\MechThreshLlamaEightStrongGapEm",
       "value": "+3.59",
@@ -11025,6 +11369,134 @@
       "source_file": "results/analysis/mechanism_diagnostics.csv",
       "source_field": "retrieval_hardness_threshold.Llama-3.1-8B-Instruct.Threshold >= 0.30 (Strong Hard Pool).gap_em_ci",
       "description": "Llama-3.1-8B-Instruct Threshold >= 0.30 (Strong Hard Pool) Gap EM 95% CI"
+    },
+    "MechThreshLlamaEightStrongGapFone": {
+      "macro": "\\MechThreshLlamaEightStrongGapFone",
+      "value": "+3.47",
+      "numeric": 3.4731,
+      "source_file": "results/analysis/mechanism_diagnostics.csv",
+      "source_field": "retrieval_hardness_threshold.Llama-3.1-8B-Instruct.Threshold >= 0.30 (Strong Hard Pool).gap_f1_pts",
+      "description": "Llama-3.1-8B-Instruct Threshold >= 0.30 (Strong Hard Pool) Gap F1 (pts)"
+    },
+    "HardPoolOverallSameArtPct": {
+      "macro": "\\HardPoolOverallSameArtPct",
+      "value": "63.63",
+      "numeric": 63.6333,
+      "source_file": "data/frozen/main.json + data/frozen/main_seed{0,1,2}.jsonl",
+      "source_field": "overall.same_article_pct",
+      "description": "Same-article hard-negative distractor percentage at n=8 (overall pool)"
+    },
+    "HardPoolOverallCrossArtPct": {
+      "macro": "\\HardPoolOverallCrossArtPct",
+      "value": "36.37",
+      "numeric": 36.3667,
+      "source_file": "data/frozen/main.json + data/frozen/main_seed{0,1,2}.jsonl",
+      "source_field": "overall.cross_article_pct",
+      "description": "Cross-article hard-negative distractor percentage at n=8 (overall pool)"
+    },
+    "HardPoolOverallSameArtCount": {
+      "macro": "\\HardPoolOverallSameArtCount",
+      "value": "7,636",
+      "numeric": 7636,
+      "source_file": "data/frozen/main.json + data/frozen/main_seed{0,1,2}.jsonl",
+      "source_field": "overall.same_article_slots",
+      "description": "Same-article hard-negative distractor slot count at n=8 (overall pool)"
+    },
+    "HardPoolOverallCrossArtCount": {
+      "macro": "\\HardPoolOverallCrossArtCount",
+      "value": "4,364",
+      "numeric": 4364,
+      "source_file": "data/frozen/main.json + data/frozen/main_seed{0,1,2}.jsonl",
+      "source_field": "overall.cross_article_slots",
+      "description": "Cross-article hard-negative distractor slot count at n=8 (overall pool)"
+    },
+    "HardPoolOverallTotalSlots": {
+      "macro": "\\HardPoolOverallTotalSlots",
+      "value": "12,000",
+      "numeric": 12000,
+      "source_file": "data/frozen/main.json + data/frozen/main_seed{0,1,2}.jsonl",
+      "source_field": "overall.total_slots",
+      "description": "Total n=8 hard-negative distractor slots across seeds 0-2 (overall pool)"
+    },
+    "HardPoolStrongSameArtPct": {
+      "macro": "\\HardPoolStrongSameArtPct",
+      "value": "75.26",
+      "numeric": 75.2625,
+      "source_file": "data/frozen/main.json + data/frozen/main_seed{0,1,2}.jsonl",
+      "source_field": "strong.same_article_pct",
+      "description": "Same-article hard-negative distractor percentage at n=8 (strong pool)"
+    },
+    "HardPoolStrongCrossArtPct": {
+      "macro": "\\HardPoolStrongCrossArtPct",
+      "value": "24.74",
+      "numeric": 24.7375,
+      "source_file": "data/frozen/main.json + data/frozen/main_seed{0,1,2}.jsonl",
+      "source_field": "strong.cross_article_pct",
+      "description": "Cross-article hard-negative distractor percentage at n=8 (strong pool)"
+    },
+    "HardPoolStrongSameArtCount": {
+      "macro": "\\HardPoolStrongSameArtCount",
+      "value": "6,882",
+      "numeric": 6882,
+      "source_file": "data/frozen/main.json + data/frozen/main_seed{0,1,2}.jsonl",
+      "source_field": "strong.same_article_slots",
+      "description": "Same-article hard-negative distractor slot count at n=8 (strong pool)"
+    },
+    "HardPoolStrongCrossArtCount": {
+      "macro": "\\HardPoolStrongCrossArtCount",
+      "value": "2,262",
+      "numeric": 2262,
+      "source_file": "data/frozen/main.json + data/frozen/main_seed{0,1,2}.jsonl",
+      "source_field": "strong.cross_article_slots",
+      "description": "Cross-article hard-negative distractor slot count at n=8 (strong pool)"
+    },
+    "HardPoolStrongTotalSlots": {
+      "macro": "\\HardPoolStrongTotalSlots",
+      "value": "9,144",
+      "numeric": 9144,
+      "source_file": "data/frozen/main.json + data/frozen/main_seed{0,1,2}.jsonl",
+      "source_field": "strong.total_slots",
+      "description": "Total n=8 hard-negative distractor slots across seeds 0-2 (strong pool)"
+    },
+    "HardPoolWeakSameArtPct": {
+      "macro": "\\HardPoolWeakSameArtPct",
+      "value": "26.40",
+      "numeric": 26.4006,
+      "source_file": "data/frozen/main.json + data/frozen/main_seed{0,1,2}.jsonl",
+      "source_field": "weak.same_article_pct",
+      "description": "Same-article hard-negative distractor percentage at n=8 (weak pool)"
+    },
+    "HardPoolWeakCrossArtPct": {
+      "macro": "\\HardPoolWeakCrossArtPct",
+      "value": "73.60",
+      "numeric": 73.5994,
+      "source_file": "data/frozen/main.json + data/frozen/main_seed{0,1,2}.jsonl",
+      "source_field": "weak.cross_article_pct",
+      "description": "Cross-article hard-negative distractor percentage at n=8 (weak pool)"
+    },
+    "HardPoolWeakSameArtCount": {
+      "macro": "\\HardPoolWeakSameArtCount",
+      "value": "754",
+      "numeric": 754,
+      "source_file": "data/frozen/main.json + data/frozen/main_seed{0,1,2}.jsonl",
+      "source_field": "weak.same_article_slots",
+      "description": "Same-article hard-negative distractor slot count at n=8 (weak pool)"
+    },
+    "HardPoolWeakCrossArtCount": {
+      "macro": "\\HardPoolWeakCrossArtCount",
+      "value": "2,102",
+      "numeric": 2102,
+      "source_file": "data/frozen/main.json + data/frozen/main_seed{0,1,2}.jsonl",
+      "source_field": "weak.cross_article_slots",
+      "description": "Cross-article hard-negative distractor slot count at n=8 (weak pool)"
+    },
+    "HardPoolWeakTotalSlots": {
+      "macro": "\\HardPoolWeakTotalSlots",
+      "value": "2,856",
+      "numeric": 2856,
+      "source_file": "data/frozen/main.json + data/frozen/main_seed{0,1,2}.jsonl",
+      "source_field": "weak.total_slots",
+      "description": "Total n=8 hard-negative distractor slots across seeds 0-2 (weak pool)"
     },
     "FlipOracleCorrectN": {
       "macro": "\\FlipOracleCorrectN",
@@ -11113,6 +11585,38 @@
       "source_file": "results/analysis/flipped_items.csv",
       "source_field": "count(random_n8_mean_em==1.0)",
       "description": "Pure semantic flips (random_n8_mean_em==1.0) inside 20-item review sample"
+    },
+    "FlipTaxSubN": {
+      "macro": "\\FlipTaxSubN",
+      "value": "5",
+      "numeric": 5,
+      "source_file": "results/analysis/flipped_items.csv",
+      "source_field": "taxonomy_option_a.sibling_entity_substitution",
+      "description": "20-item strict flip sample count: Sibling-Entity / Attribute Substitution"
+    },
+    "FlipTaxVerboseN": {
+      "macro": "\\FlipTaxVerboseN",
+      "value": "5",
+      "numeric": 5,
+      "source_file": "results/analysis/flipped_items.csv",
+      "source_field": "taxonomy_option_a.verbose_clause_copying",
+      "description": "20-item strict flip sample count: Verbose Clause Copying (>10w)"
+    },
+    "FlipTaxBoundaryN": {
+      "macro": "\\FlipTaxBoundaryN",
+      "value": "7",
+      "numeric": 7,
+      "source_file": "results/analysis/flipped_items.csv",
+      "source_field": "taxonomy_option_a.span_boundary_over_extension_or_truncation",
+      "description": "20-item strict flip sample count: Span-Boundary Over-Extension / Truncation"
+    },
+    "FlipTaxParaphraseN": {
+      "macro": "\\FlipTaxParaphraseN",
+      "value": "3",
+      "numeric": 3,
+      "source_file": "results/analysis/flipped_items.csv",
+      "source_field": "taxonomy_option_a.paraphrase_or_morphological_variant",
+      "description": "20-item strict flip sample count: Paraphrase / Morphological Variant"
     }
   }
 }

@@ -38,7 +38,12 @@ from scripts.export_paper_assets import (  # noqa: E402
     ANALYSIS_FIGURE_PDFS,
     CURATED_FAILURE_SPECS,
     DOSE_WORDS,
+    FLIP_TAX_BOUNDARY,
+    FLIP_TAX_PARAPHRASE,
+    FLIP_TAX_SUB,
+    FLIP_TAX_VERBOSE,
     MODEL_TOKENS,
+    classify_flipped_items_20,
     export_paper_assets,
     fmt_float,
     fmt_p,
@@ -47,8 +52,10 @@ from scripts.export_paper_assets import (  # noqa: E402
     format_p_expr,
     format_p_table_cell,
     latex_escape,
+    verify_seed0_verbatim_in_context,
 )
 from scripts.make_pipeline_diagram import make_pipeline_diagram  # noqa: E402
+from scripts.render_paper_figures import PAPER_FIGURE_PDFS, render_all as render_paper_figures  # noqa: E402
 
 REPORT_DIR = REPO_ROOT / "report"
 GENERATED_DIR = REPORT_DIR / "generated"
@@ -350,12 +357,21 @@ def test_figures_and_tables_exist_and_are_valid(tmp_path: Path) -> None:
     for rank, expected_qid, fail_class in CURATED_FAILURE_SPECS:
         row = by_rank[rank]
         assert row["qid"] == expected_qid
+        assert verify_seed0_verbatim_in_context(row), (
+            f"Table 5 rank={rank} ({expected_qid}) seed-0 output is not a verbatim substring of context"
+        )
         assert latex_escape(row["oracle_answer"]) in tab5
         assert latex_escape(row["hard_n8_seed0_answer"]) in tab5
-        assert latex_escape(fail_class) in tab5
+        expected_class_tex = latex_escape(fail_class).replace("(>10w)", "($>10$w)")
+        assert expected_class_tex in tab5
     # Verify degree symbol escaping on Rank 19 (`At 20 °C`)
     assert "At 20 $^\\circ$C" in tab5
     assert "\u00b0" not in tab5
+    # Verify Phase R5A Table 5 polish (multirow grouping, no raw repo path or \texttt{Qwen3-8B})
+    assert "\\multirow{2}" in tab5
+    assert "results/analysis/flipped" not in tab5
+    assert "\\texttt{Qwen3-8B}" not in tab5
+    assert "volume-triggered verbosity" in tab5
 
 
 # ---------------------------------------------------------------------------
@@ -544,7 +560,7 @@ def test_no_zero_pvalues_in_generated_tables() -> None:
 
 
 def test_verified_custom_bib_and_locked_outline() -> None:
-    """Verify report/custom.bib has exactly 18 verified keys and OUTLINE.md maps all assets & citations."""
+    """Verify report/custom.bib has exactly 19 verified keys and OUTLINE.md maps all assets & citations."""
     expected_bib_keys = {
         "lewis2020rag",
         "shi2023irrelevant",
@@ -564,9 +580,10 @@ def test_verified_custom_bib_and_locked_outline() -> None:
         "holm1979simple",
         "efron1993bootstrap",
         "dror2018hitchhiker",
+        "yang2018hotpotqa",
     }
     bib_keys = parse_bib_keys(REPORT_DIR / "custom.bib")
-    assert len(bib_keys) == 18
+    assert len(bib_keys) == 19
     assert bib_keys == expected_bib_keys
 
     outline_path = REPORT_DIR / "OUTLINE.md"
@@ -645,3 +662,215 @@ def test_sync_overleaf_script_behavior(tmp_path: Path) -> None:
         check=True,
     ).stdout.strip()
     assert log_out == "test: sync ACL report"
+
+
+# ---------------------------------------------------------------------------
+# 6. Phase R5A: Polished Paper Figures, New Macros, Table Polish, & Flip Taxonomy
+# ---------------------------------------------------------------------------
+
+
+def test_render_paper_figures_deterministic_and_not_overwritten_by_analysis_pdfs(
+    tmp_path: Path,
+) -> None:
+    """render_paper_figures.py produces deterministic valid PDFs distinct from raw results/analysis/*.pdf."""
+    out1 = tmp_path / "figs1"
+    out2 = tmp_path / "figs2"
+    png1 = tmp_path / "pngs1"
+
+    r1 = render_paper_figures(repo_root=REPO_ROOT, pdf_out_dir=out1, preview_png_dir=png1)
+    r2 = render_paper_figures(repo_root=REPO_ROOT, pdf_out_dir=out2, preview_png_dir=None)
+
+    assert tuple(sorted(r1.keys())) == tuple(sorted(PAPER_FIGURE_PDFS))
+    for pdf_name in PAPER_FIGURE_PDFS:
+        p1 = out1 / pdf_name
+        p2 = out2 / pdf_name
+        rep_pdf = FIGURES_DIR / pdf_name
+        raw_p9_pdf = REPO_ROOT / "results" / "analysis" / pdf_name
+        png_path = png1 / pdf_name.replace(".pdf", ".png")
+
+        assert p1.exists() and p2.exists() and rep_pdf.exists()
+        assert png_path.exists() and png_path.read_bytes().startswith(b"\x89PNG")
+        assert p1.read_bytes().startswith(b"%PDF-")
+        # Byte-for-byte deterministic PDF rendering
+        assert _sha256(p1) == _sha256(p2), f"Non-deterministic PDF rendering for {pdf_name}"
+        # Committed report/figures/*.pdf matches render_paper_figures.py (not stale results/analysis/*.pdf)
+        assert _sha256(rep_pdf) == _sha256(p1), (
+            f"report/figures/{pdf_name} out of sync with render_paper_figures.py"
+        )
+        assert _sha256(rep_pdf) != _sha256(raw_p9_pdf), (
+            f"report/figures/{pdf_name} was overwritten with raw results/analysis copy"
+        )
+
+    # Verify export_paper_assets also preserves rendered figures (never copies raw results/analysis/*.pdf)
+    exp_out = tmp_path / "export_check"
+    export_paper_assets(repo_root=REPO_ROOT, out_dir=exp_out, copy_figures=True)
+    for pdf_name in PAPER_FIGURE_PDFS:
+        assert _sha256(exp_out / "figures" / pdf_name) == _sha256(out1 / pdf_name)
+
+
+def test_fig0_diagram_removes_internal_codes() -> None:
+    """Pipeline diagram script uses plain descriptions without internal A3/D12 codes."""
+    src_text = (REPO_ROOT / "scripts" / "make_pipeline_diagram.py").read_text(encoding="utf-8")
+    assert "A3 Token-Sequence" not in src_text
+    assert "D12 2-Pass" not in src_text
+    assert "Token-Sequence Leak Filter" in src_text
+    assert "2-Pass Input Freeze" in src_text
+    assert "Shared gold fraction" in src_text
+
+
+def test_r5a_table_polish_invariants() -> None:
+    """Verify all Phase R5A formatting, terminology, precision, and rounding polish across tab1--tab5 & tab3b."""
+    tab1 = (TABLES_DIR / "tab1_h1_primary.tex").read_text(encoding="utf-8")
+    assert "\\texttt{Qwen3-8B}" not in tab1
+    assert "on Qwen3-8B at" in tab1
+
+    tab2 = (TABLES_DIR / "tab2_dose_response.tex").read_text(encoding="utf-8")
+    assert "\\renewcommand{\\arraystretch}{0.93}" in tab2
+    assert "Bold highlights the primary $n{=}8$ dose" in tab2
+    assert "Llama-3.1-8B abbreviates Llama-3.1-8B-Instruct" in tab2
+
+    tab3 = (TABLES_DIR / "tab3_exploratory_summary.tex").read_text(encoding="utf-8")
+    assert "\\textbf{Direction}" not in tab3
+    assert "Scale: Qwen3-4B $-$ Qwen3-8B" in tab3
+    assert "Family: Qwen3-8B $-$ Llama-3.1-8B-Instruct" in tab3
+    assert "[-1.92, +2.47]" in tab3
+    assert "-1.93" not in tab3
+
+    tab3b = (TABLES_DIR / "tab3b_exploratory_full_appendix.tex").read_text(encoding="utf-8")
+    assert "Simult." not in tab3b
+    assert "simultaneous" not in tab3b.lower()
+    assert "\\textbf{Holm Step-Level CI}" in tab3b
+    assert "1 - \\alpha/(m - k + 1)" in tab3b
+    assert "closed_book_wrong" not in tab3b
+    assert "scale_gap" not in tab3b
+    assert "stratified_hard_drop" not in tab3b
+    assert "Scale: Gap" in tab3b
+    assert "CB Strat. (Qwen3-8B): Hard Drop" in tab3b
+    assert "[-1.92, +2.47]" in tab3b
+    assert "-1.93" not in tab3b
+
+    tab4 = (TABLES_DIR / "tab4_mechanisms.tex").read_text(encoding="utf-8")
+    assert "77.08\\%" in tab4
+    assert "76.47\\%" in tab4
+    assert "86.39\\%" in tab4
+    assert "+2.94 [-0.37, +6.34]" in tab4
+    assert "+6.16 [+2.44, +9.78]" in tab4
+    assert "+10.08 [+6.53, +13.73]" in tab4
+    assert "+9.08 [+5.87, +12.51]" in tab4
+
+
+def test_r5a_new_macros_and_flip_taxonomy_exact_ground_truth() -> None:
+    """Verify all newly exported Phase R5A macros match ground-truth frozen/pilot/analysis files exactly."""
+    tex_macros = _parse_macros_tex(GENERATED_DIR / "macros.tex")
+
+    # 1. Weak/strong pool threshold, means, and model drops from mechanism_diagnostics.csv
+    assert tex_macros["MechThreshCutoff"] == "0.30"
+    assert tex_macros["MechThreshWeakCosMean"] == "0.2619"
+    assert tex_macros["MechThreshStrongCosMean"] == "0.4105"
+
+    with (REPO_ROOT / "results" / "analysis" / "mechanism_diagnostics.csv").open(
+        "r", encoding="utf-8", newline=""
+    ) as f:
+        thresh_rows = {
+            (r["model"], r["subgroup"]): r
+            for r in csv.DictReader(f)
+            if r["section"] == "retrieval_hardness_threshold"
+        }
+    for model_name, mtok in MODEL_TOKENS.items():
+        for subgroup, ltok in (
+            ("Threshold < 0.30 (Weak Hard Pool)", "Weak"),
+            ("Threshold >= 0.30 (Strong Hard Pool)", "Strong"),
+        ):
+            r = thresh_rows[(model_name, subgroup)]
+            assert tex_macros[f"MechThresh{mtok}{ltok}HardDropEm"] == fmt_signed(
+                float(r["hard_drop_em_pts"]), 2
+            )
+            assert tex_macros[f"MechThresh{mtok}{ltok}RandDropEm"] == fmt_signed(
+                float(r["random_drop_em_pts"]), 2
+            )
+            assert tex_macros[f"MechThresh{mtok}{ltok}GapEm"] == fmt_signed(
+                float(r["gap_em_pts"]), 2
+            )
+
+    # 2. Independent recomputation of same-article vs cross-article hard-negative distractor shares
+    main_rows = json.loads((REPO_ROOT / "data" / "frozen" / "main.json").read_text(encoding="utf-8"))
+    art_by_qid = {r["question_id"]: int(r["article_index"]) for r in main_rows}
+    seed_recs = {}
+    for s in (0, 1, 2):
+        with (REPO_ROOT / "data" / "frozen" / f"main_seed{s}.jsonl").open("r", encoding="utf-8") as f:
+            for line in f:
+                rec = json.loads(line)
+                seed_recs[(rec["question_id"], s)] = rec
+
+    q_means = {
+        q: sum(float(x) for s in (0, 1, 2) for x in seed_recs[(q, s)]["hard_candidate_scores"][:8]) / 24.0
+        for q in art_by_qid
+    }
+    for ptok, qids in (
+        ("Overall", list(art_by_qid)),
+        ("Strong", [q for q in art_by_qid if q_means[q] >= 0.30]),
+        ("Weak", [q for q in art_by_qid if q_means[q] < 0.30]),
+    ):
+        same = sum(
+            1
+            for q in qids
+            for s in (0, 1, 2)
+            for pid in seed_recs[(q, s)]["hard_paragraph_ids"][:8]
+            if int(pid[0]) == art_by_qid[q]
+        )
+        tot = len(qids) * 24
+        cross = tot - same
+        assert tex_macros[f"HardPool{ptok}SameArtPct"] == fmt_float(100.0 * same / tot, 2)
+        assert tex_macros[f"HardPool{ptok}CrossArtPct"] == fmt_float(100.0 * cross / tot, 2)
+        assert tex_macros[f"HardPool{ptok}SameArtCount"] == f"{same:,}"
+        assert tex_macros[f"HardPool{ptok}CrossArtCount"] == f"{cross:,}"
+
+    # 3. Pilot & Freeze macros
+    assert tex_macros["PilotQwenFourValidPooledPct"] == "78.28"
+    assert tex_macros["PilotQwenFourValidRagPct"] == "81.08"
+    assert tex_macros["PilotQwenFourInvalidN"] == "43"
+    assert tex_macros["PilotQwenFourInvalidOverTenN"] == "41"
+    assert tex_macros["PilotValidGatePct"] == "85.0"
+    assert tex_macros["PilotQwenEightGapPowerMain"] == "0.365"
+    assert tex_macros["StudyPowerTarget"] == "0.80"
+    assert tex_macros["StudyPowerExtendN"] == "800"
+    assert tex_macros["PilotDroppedRowsN"] == "6"
+    assert tex_macros["FreezeSocalPreN"] == "15"
+    assert tex_macros["FreezeSocalPostN"] == "6"
+
+    # 4. Valid-subset CIs & rounding consistency
+    assert tex_macros["MechValidQwenEightHardDropEmCi"] == "[-0.37, +6.34]"
+    assert tex_macros["MechValidQwenFourHardDropEmCi"] == "[+2.44, +9.78]"
+    assert tex_macros["MechValidLlamaEightHardDropEmCi"] == "[+6.53, +13.73]"
+    assert tex_macros["MechValidLlamaEightRandDropEmCi"] == "[+5.87, +12.51]"
+    assert tex_macros["LenMatchLlamaHardMeanTokEight"] == "1,511.5"
+    assert tex_macros["ExpFoneFamilyGapCi"] == "[-1.92, +2.47]"
+
+    # 5. 20-Item Qualitative Flip Taxonomy Counts (Option A)
+    with (REPO_ROOT / "results" / "analysis" / "flipped_items.csv").open(
+        "r", encoding="utf-8", newline=""
+    ) as f:
+        flip_rows = list(csv.DictReader(f))
+    assignments, counts = classify_flipped_items_20(flip_rows)
+    assert len(assignments) == 20
+    assert sum(counts.values()) == 20
+    assert counts[FLIP_TAX_SUB] == 5
+    assert counts[FLIP_TAX_VERBOSE] == 5
+    assert counts[FLIP_TAX_BOUNDARY] == 7
+    assert counts[FLIP_TAX_PARAPHRASE] == 3
+
+    by_cat = {
+        cat: sorted(a["sample_rank"] for a in assignments if a["primary_category"] == cat)
+        for cat in (FLIP_TAX_SUB, FLIP_TAX_VERBOSE, FLIP_TAX_BOUNDARY, FLIP_TAX_PARAPHRASE)
+    }
+    assert by_cat[FLIP_TAX_SUB] == [7, 10, 12, 17, 19]
+    assert by_cat[FLIP_TAX_VERBOSE] == [2, 3, 5, 11, 15]
+    assert by_cat[FLIP_TAX_BOUNDARY] == [1, 4, 6, 9, 13, 14, 18]
+    assert by_cat[FLIP_TAX_PARAPHRASE] == [8, 16, 20]
+
+    n_sub = int(tex_macros["FlipTaxSubN"])
+    n_verb = int(tex_macros["FlipTaxVerboseN"])
+    n_bnd = int(tex_macros["FlipTaxBoundaryN"])
+    n_para = int(tex_macros["FlipTaxParaphraseN"])
+    assert (n_sub, n_verb, n_bnd, n_para) == (5, 5, 7, 3)
+    assert n_sub + n_verb + n_bnd + n_para == 20

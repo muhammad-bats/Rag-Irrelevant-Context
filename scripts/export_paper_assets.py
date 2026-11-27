@@ -20,13 +20,15 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from collections.abc import Mapping, Sequence
 import csv
+from decimal import Decimal, ROUND_HALF_EVEN
+from difflib import SequenceMatcher
 import json
 import math
 import os
 from pathlib import Path
 import re
-import shutil
 import sys
 from typing import Any
 
@@ -41,8 +43,13 @@ import src.omp_guard  # noqa: F401, E402
 import yaml  # noqa: E402
 
 from scripts.audit_agreement import evaluate_audit_agreement  # noqa: E402
-from src.harness import compute_study_hashes  # noqa: E402
-from src.metrics import exact_match  # noqa: E402
+from scripts.evaluate_pilot import (  # noqa: E402
+    VALID_RATE_MIN_PCT,
+    summarize_invalid_rows,
+)
+from scripts.render_paper_figures import render_all as render_paper_figures  # noqa: E402
+from src.harness import compute_study_hashes, load_extraction_config  # noqa: E402
+from src.metrics import exact_match, get_tokens, normalize_answer, token_f1  # noqa: E402
 
 MODEL_TOKENS: dict[str, str] = {
     "Qwen3-8B": "QwenEight",
@@ -74,15 +81,30 @@ ANALYSIS_FIGURE_PDFS: tuple[str, ...] = (
     "fig4_closed_book_stratification.pdf",
 )
 
-# Curated verbatim qualitative failure rows (sample_rank, expected_qid, failure_class)
+# Curated verbatim qualitative failure rows (sample_rank, expected_qid, compact_class_label)
 CURATED_FAILURE_SPECS: tuple[tuple[int, str, str], ...] = (
-    (10, "571ccc00dd7acb1400e4c15d", "Sibling-Entity / Attribute Substitution"),
-    (19, "571c96095efbb31900334dbf", "Sibling-Entity / Attribute Substitution"),
-    (5, "572ff932a23a5019007fcbd6", "Distractor-Induced Verbose Clause Copying"),
-    (11, "57275411dd62a815002e9b30", "Distractor-Induced Verbose Clause Copying"),
+    (10, "571ccc00dd7acb1400e4c15d", "Sibling-Entity / Attribute Subst."),
+    (19, "571c96095efbb31900334dbf", "Sibling-Entity / Attribute Subst."),
+    (5, "572ff932a23a5019007fcbd6", "Verbose Clause Copying (>10w)"),
+    (11, "57275411dd62a815002e9b30", "Verbose Clause Copying (>10w)"),
     (9, "572fd6aa04bcaa1900d76da1", "Span-Boundary Over-Extension"),
     (18, "572847ff3acd2414000df86a", "Span-Boundary Over-Extension"),
 )
+
+WEAK_POOL_COSINE_CUTOFF = 0.30
+
+# Canonical primary taxonomy categories for the 20-item strict flip sample (Option A)
+FLIP_TAX_SUB = "sibling_entity_substitution"
+FLIP_TAX_VERBOSE = "verbose_clause_copying"
+FLIP_TAX_BOUNDARY = "span_boundary_over_extension_or_truncation"
+FLIP_TAX_PARAPHRASE = "paraphrase_or_morphological_variant"
+
+FLIP_TAX_DISPLAY: dict[str, str] = {
+    FLIP_TAX_SUB: "Sibling-Entity / Attribute Substitution",
+    FLIP_TAX_VERBOSE: "Verbose Clause Copying (>10w)",
+    FLIP_TAX_BOUNDARY: "Span-Boundary Over-Extension / Truncation",
+    FLIP_TAX_PARAPHRASE: "Paraphrase / Morphological Variant",
+}
 
 MACRO_NAME_RE = re.compile(r"^[A-Za-z]+$")
 
@@ -136,6 +158,27 @@ def fmt_int(value: int) -> str:
 def fmt_plain_int(value: int) -> str:
     """Format an integer identifier/seed without thousands separators."""
     return str(int(value))
+
+
+def _round_decimal(value: float | str, digits: int) -> Decimal:
+    """Round via exact Decimal half-to-even for CSV strings with midpoint ties (e.g., `-1.9250 -> -1.92`)."""
+    dec = Decimal(str(value).strip())
+    quant = Decimal("1") if digits == 0 else Decimal("1." + "0" * digits)
+    rounded = dec.quantize(quant, rounding=ROUND_HALF_EVEN)
+    if rounded == 0:
+        return Decimal("0").quantize(quant)
+    return rounded
+
+
+def fmt_signed_dec(value: float | str, digits: int = 2) -> str:
+    """Format a signed float via exact Decimal half-to-even (eliminates `-1.9250 -> -1.93` drift)."""
+    qval = _round_decimal(value, digits)
+    return f"{qval:+.{digits}f}"
+
+
+def fmt_ci_dec(low: float | str, high: float | str, digits: int = 2) -> str:
+    """Format a signed CI via exact Decimal half-to-even."""
+    return f"[{fmt_signed_dec(low, digits)}, {fmt_signed_dec(high, digits)}]"
 
 
 def fmt_float(value: float, digits: int = 2, comma: bool = False) -> str:
@@ -382,6 +425,273 @@ def _parse_notes_kv(notes: str) -> dict[str, str]:
     for match in re.finditer(r"([a-zA-Z0-9_]+)=([^,;]+)", notes or ""):
         result[match.group(1).strip()] = match.group(2).strip()
     return result
+
+
+def _compute_hard_pool_article_stats(
+    repo_root: Path,
+    cutoff: float = WEAK_POOL_COSINE_CUTOFF,
+) -> dict[str, dict[str, Any]]:
+    """Compute exact same-article vs. cross-article hard-negative distractor shares at n=8.
+
+    Reads strictly read-only from `data/frozen/main.json` and `data/frozen/main_seed{0,1,2}.jsonl`,
+    using the identical per-question mean cosine definition (`mean(hard_candidate_scores[:8])`
+    over seeds 0..2) as `scripts/run_analysis.py`.
+    """
+    main_rows = json.loads((repo_root / "data" / "frozen" / "main.json").read_text(encoding="utf-8"))
+    art_by_qid: dict[str, int] = {str(r["question_id"]): int(r["article_index"]) for r in main_rows}
+
+    seed_rows: dict[tuple[str, int], dict[str, Any]] = {}
+    for seed in (0, 1, 2):
+        path = repo_root / "data" / "frozen" / f"main_seed{seed}.jsonl"
+        with path.open("r", encoding="utf-8") as f:
+            for line in f:
+                stripped = line.strip()
+                if not stripped:
+                    continue
+                rec = json.loads(stripped)
+                seed_rows[(str(rec["question_id"]), seed)] = rec
+
+    q_mean_score: dict[str, float] = {}
+    for qid in art_by_qid:
+        scores: list[float] = []
+        for seed in (0, 1, 2):
+            scores.extend(float(x) for x in seed_rows[(qid, seed)]["hard_candidate_scores"][:8])
+        q_mean_score[qid] = sum(scores) / len(scores)
+
+    pools: dict[str, list[str]] = {
+        "Overall": list(art_by_qid.keys()),
+        "Strong": [q for q in art_by_qid if q_mean_score[q] >= cutoff],
+        "Weak": [q for q in art_by_qid if q_mean_score[q] < cutoff],
+    }
+
+    stats: dict[str, dict[str, Any]] = {}
+    for pool_name, qids in pools.items():
+        same_cnt = 0
+        cross_cnt = 0
+        for qid in qids:
+            gold_art = art_by_qid[qid]
+            for seed in (0, 1, 2):
+                for pid in seed_rows[(qid, seed)]["hard_paragraph_ids"][:8]:
+                    if int(pid[0]) == gold_art:
+                        same_cnt += 1
+                    else:
+                        cross_cnt += 1
+        total_slots = same_cnt + cross_cnt
+        stats[pool_name] = {
+            "n_questions": len(qids),
+            "same_count": same_cnt,
+            "cross_count": cross_cnt,
+            "total_slots": total_slots,
+            "same_pct": 100.0 * same_cnt / total_slots,
+            "cross_pct": 100.0 * cross_cnt / total_slots,
+        }
+    return stats
+
+
+def _compute_pilot_and_freeze_details(
+    repo_root: Path,
+    prereg: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Compute pilot acceptance diagnostics and freeze article counts read-only from disk."""
+    extraction_cfg = load_extraction_config(repo_root / "configs" / "extraction_v1.yaml")
+    pilot_files = sorted((repo_root / "results" / "pilot").glob("*.jsonl"))
+
+    q4_all_tot = 0
+    q4_all_valid = 0
+    q4_ctx_tot = 0
+    q4_ctx_valid = 0
+    q4_invalid = 0
+    q4_invalid_over_ten_only = 0
+    total_pilot_rows = 0
+
+    q4_all_rows: list[dict[str, Any]] = []
+    for pfile in pilot_files:
+        rows = [json.loads(line) for line in pfile.read_text(encoding="utf-8").splitlines() if line.strip()]
+        total_pilot_rows += len(rows)
+        if not pfile.name.startswith("Qwen3-4B__"):
+            continue
+        q4_all_rows.extend(rows)
+        for rec in rows:
+            q4_all_tot += 1
+            is_valid = bool(rec["valid"])
+            if is_valid:
+                q4_all_valid += 1
+            if str(rec["condition"]) in ("oracle", "rag"):
+                q4_ctx_tot += 1
+                if is_valid:
+                    q4_ctx_valid += 1
+
+    inv_summary = summarize_invalid_rows(q4_all_rows, extraction_cfg=extraction_cfg)
+    q4_invalid = int(inv_summary["total_invalid"])
+    q4_invalid_over_ten_only = int(inv_summary["length_only"])
+
+    expected_pilot_rows = len(pilot_files) * int(prereg["design"]["pilot_questions"])
+    pilot_dropped_rows = expected_pilot_rows - total_pilot_rows
+
+    # Read Qwen3-8B single-seed pilot gap power at N=500 from results/pilot/acceptance_report.md
+    acc_report = (repo_root / "results" / "pilot" / "acceptance_report.md").read_text(encoding="utf-8")
+    m_pow = re.search(
+        r"\|\s*Qwen3-8B\s*\(primary,\s*decisive\)\s*\|[^|]*\|[^|]*\|[^|]*\|[^|]*\|\s*([0-9]+\.[0-9]+)\s*\|",
+        acc_report,
+    )
+    if m_pow is None:
+        raise ValueError("Could not parse Qwen3-8B pilot gap power from results/pilot/acceptance_report.md")
+    q8_gap_power_main = float(m_pow.group(1))
+
+    # Southern_California pre- vs post-freeze counts directly from JSON splits
+    pre_main = json.loads((repo_root / "data" / "sampling" / "main.json").read_text(encoding="utf-8"))
+    post_main = json.loads((repo_root / "data" / "frozen" / "main.json").read_text(encoding="utf-8"))
+    socal_pre_n = sum(1 for r in pre_main if str(r["article_title"]) == "Southern_California")
+    socal_post_n = sum(1 for r in post_main if str(r["article_title"]) == "Southern_California")
+
+    return {
+        "pilot_qwen4_valid_pooled_pct": 100.0 * q4_all_valid / q4_all_tot,
+        "pilot_qwen4_valid_rag_pct": 100.0 * q4_ctx_valid / q4_ctx_tot,
+        "pilot_qwen4_invalid_n": q4_invalid,
+        "pilot_qwen4_invalid_over_ten_n": q4_invalid_over_ten_only,
+        "pilot_valid_gate_pct": float(VALID_RATE_MIN_PCT),
+        "pilot_qwen8_gap_power_main": q8_gap_power_main,
+        "study_power_target": float(prereg["power_rule"]["if_power_below"]),
+        "study_power_extend_n": int(prereg["power_rule"]["extend_primary_comparison_to"]),
+        "pilot_dropped_rows_n": pilot_dropped_rows,
+        "freeze_socal_pre_n": socal_pre_n,
+        "freeze_socal_post_n": socal_post_n,
+    }
+
+
+def _contains_contiguous_tokens(haystack: Sequence[str], needle: Sequence[str]) -> bool:
+    if not needle or len(needle) > len(haystack):
+        return False
+    n_len = len(needle)
+    for idx in range(len(haystack) - n_len + 1):
+        if list(haystack[idx : idx + n_len]) == list(needle):
+            return True
+    return False
+
+
+def _is_morphological_variant(ans: str, gold_answers: Sequence[str]) -> bool:
+    """Detect concise morphological variants of a gold answer (e.g., 'non-violence' vs. 'non-violent')."""
+    ans_toks = get_tokens(ans)
+    if not ans_toks:
+        return False
+    for gold in gold_answers:
+        g_toks = get_tokens(gold)
+        if not g_toks or len(g_toks) != len(ans_toks):
+            continue
+        if all(
+            len(a) >= 5
+            and len(g) >= 5
+            and a[:4] == g[:4]
+            and SequenceMatcher(None, a, g).ratio() >= 0.75
+            for a, g in zip(ans_toks, g_toks)
+        ):
+            return True
+    return False
+
+
+def verify_seed0_verbatim_in_context(row: Mapping[str, str]) -> bool:
+    """Verify seed-0 hard n=8 output is a case-insensitive verbatim substring of seed-0 context."""
+    passages = json.loads(row["ordered_passages_seed0_json"])
+    all_text_lower = "\n".join(str(p["text"]) for p in passages).lower()
+    ans = str(row["hard_n8_seed0_answer"]).strip()
+    if not ans:
+        return False
+    ans_lower = ans.lower()
+    ans_no_period = ans_lower.rstrip(".")
+    return (ans_lower in all_text_lower) or (bool(ans_no_period) and ans_no_period in all_text_lower)
+
+
+def classify_flipped_items_20(
+    flip_csv_rows: Sequence[Mapping[str, str]],
+) -> tuple[list[dict[str, Any]], dict[str, int]]:
+    """Deterministically classify all 20 strict flips into 4 mutually exclusive categories (Option A).
+
+    Per-seed rule (evaluated on hard n=8 seeds 0, 1, 2; item assigned by majority vote,
+    breaking rare 3-way ties via seed 0):
+      1. `boundary` if normalized output is a strict contiguous sub-span (truncation) of a
+         gold answer with token F1 >= 0.50 (handles >10w truncated spans like Rank 4 Warsaw).
+      2. `verbose` if raw whitespace word count > 10.
+      3. `boundary` if concise (<=10w), contains a normalized gold answer as a contiguous
+         token subsequence, AND appears verbatim (normalized) inside the seed-0 context.
+      4. `paraphrase` if concise (<=10w) and either (a) non-verbatim (absent from normalized
+         seed-0 context) while sharing content/stem overlap with gold, or (b) a morphological
+         variant of a gold answer (e.g., `non-violence` vs. `non-violent`).
+      5. `substitution` otherwise (concise wrong entity, value, or attribute from context).
+    """
+    assignments: list[dict[str, Any]] = []
+    counts: dict[str, int] = {
+        FLIP_TAX_SUB: 0,
+        FLIP_TAX_VERBOSE: 0,
+        FLIP_TAX_BOUNDARY: 0,
+        FLIP_TAX_PARAPHRASE: 0,
+    }
+
+    for row in flip_csv_rows:
+        rank = parse_int(row["sample_rank"])
+        qid = str(row["qid"])
+        gold_answers = [str(g) for g in json.loads(row["gold_answers_json"])]
+        gold_norm_toks = [get_tokens(g) for g in gold_answers]
+        passages = json.loads(row["ordered_passages_seed0_json"])
+        ctx_norm = " " + normalize_answer(" ".join(str(p["text"]) for p in passages)) + " "
+
+        seeds = [
+            str(row["hard_n8_seed0_answer"]).strip(),
+            str(row["hard_n8_seed1_answer"]).strip(),
+            str(row["hard_n8_seed2_answer"]).strip(),
+        ]
+        seed_labels: list[str] = []
+        for ans in seeds:
+            wc = len(ans.split())
+            ans_toks = get_tokens(ans)
+            ans_norm_padded = " " + normalize_answer(ans) + " "
+            in_ctx = bool(ans_toks) and (ans_norm_padded in ctx_norm)
+            is_truncation = bool(ans_toks) and any(
+                len(ans_toks) < len(gt) and _contains_contiguous_tokens(gt, ans_toks)
+                for gt in gold_norm_toks
+            ) and token_f1(ans, gold_answers) >= 0.50
+            contains_gold = any(
+                len(ans_toks) > len(gt) and _contains_contiguous_tokens(ans_toks, gt)
+                for gt in gold_norm_toks
+                if gt
+            )
+
+            if is_truncation:
+                label = FLIP_TAX_BOUNDARY
+            elif wc > 10:
+                label = FLIP_TAX_VERBOSE
+            elif contains_gold and in_ctx:
+                label = FLIP_TAX_BOUNDARY
+            elif (not in_ctx and token_f1(ans, gold_answers) > 0.0) or _is_morphological_variant(
+                ans, gold_answers
+            ):
+                label = FLIP_TAX_PARAPHRASE
+            else:
+                label = FLIP_TAX_SUB
+            seed_labels.append(label)
+
+        vote = Counter(seed_labels)
+        top_label, top_freq = vote.most_common(1)[0]
+        primary = top_label if top_freq >= 2 else seed_labels[0]
+        counts[primary] += 1
+        assignments.append(
+            {
+                "sample_rank": rank,
+                "qid": qid,
+                "article_title": str(row["article_title"]),
+                "oracle_answer": str(row["oracle_answer"]),
+                "hard_seed_answers": seeds,
+                "seed_labels": seed_labels,
+                "primary_category": primary,
+                "primary_label": FLIP_TAX_DISPLAY[primary],
+                "seed0_verbatim_in_context": verify_seed0_verbatim_in_context(row),
+            }
+        )
+
+    if sum(counts.values()) != len(flip_csv_rows):
+        raise ValueError(
+            f"Flip taxonomy counts {counts} do not sum to row count {len(flip_csv_rows)}"
+        )
+    return assignments, counts
 
 
 def build_macros_and_tables(repo_root: Path) -> tuple[MacroRegistry, dict[str, str]]:
@@ -764,6 +1074,97 @@ def build_macros_and_tables(repo_root: Path) -> tuple[MacroRegistry, dict[str, s
         source_file="data/frozen/manifest.json",
         source_field="counts.unused_reserve",
         description="Unused eligible reserve questions remaining after freeze",
+    )
+
+    # Pilot acceptance & freeze article shift details (Phase R5A)
+    pf_details = _compute_pilot_and_freeze_details(repo_root, prereg)
+    reg.add(
+        "PilotQwenFourValidPooledPct",
+        fmt_float(pf_details["pilot_qwen4_valid_pooled_pct"], 2),
+        numeric=round(float(pf_details["pilot_qwen4_valid_pooled_pct"]), 4),
+        source_file="results/pilot/Qwen3-4B__*.jsonl",
+        source_field="pooled_4_units.valid_pct",
+        description="Qwen3-4B pilot strict valid-answer rate pooled across all 4 units (155/198)",
+    )
+    reg.add(
+        "PilotQwenFourValidRagPct",
+        fmt_float(pf_details["pilot_qwen4_valid_rag_pct"], 2),
+        numeric=round(float(pf_details["pilot_qwen4_valid_rag_pct"]), 4),
+        source_file="results/pilot/Qwen3-4B__*.jsonl",
+        source_field="pooled_3_context_units.valid_pct",
+        description="Qwen3-4B pilot strict valid-answer rate pooled across 3 context-bearing units (oracle + hard + random, 120/148)",
+    )
+    reg.add(
+        "PilotQwenFourInvalidN",
+        fmt_int(pf_details["pilot_qwen4_invalid_n"]),
+        numeric=int(pf_details["pilot_qwen4_invalid_n"]),
+        source_file="results/pilot/Qwen3-4B__*.jsonl",
+        source_field="pooled_4_units.invalid_count",
+        description="Qwen3-4B pilot total invalid rows across all 4 units",
+    )
+    reg.add(
+        "PilotQwenFourInvalidOverTenN",
+        fmt_int(pf_details["pilot_qwen4_invalid_over_ten_n"]),
+        numeric=int(pf_details["pilot_qwen4_invalid_over_ten_n"]),
+        source_file="results/pilot/Qwen3-4B__*.jsonl",
+        source_field="pooled_4_units.over_10_words_only_count",
+        description="Qwen3-4B pilot invalid rows exceeding 10 words only (excluding 2 both->10w-and-prefix rows)",
+    )
+    reg.add(
+        "PilotValidGatePct",
+        fmt_float(pf_details["pilot_valid_gate_pct"], 1),
+        numeric=float(pf_details["pilot_valid_gate_pct"]),
+        source_file="scripts/evaluate_pilot.py + results/pilot/acceptance_report.md",
+        source_field="VALID_RATE_MIN_PCT",
+        description="Fixed pre-registered pilot valid-short-answer acceptance threshold (%)",
+    )
+    reg.add(
+        "PilotQwenEightGapPowerMain",
+        fmt_float(pf_details["pilot_qwen8_gap_power_main"], 3),
+        numeric=float(pf_details["pilot_qwen8_gap_power_main"]),
+        source_file="results/pilot/acceptance_report.md",
+        source_field="power_table.Qwen3-8B.power_gap_n500",
+        description="Single-seed pilot power estimate for Qwen3-8B 3-pt gap at N=500",
+    )
+    reg.add(
+        "StudyPowerTarget",
+        fmt_float(pf_details["study_power_target"], 2),
+        numeric=float(pf_details["study_power_target"]),
+        source_file="configs/prereg.yaml",
+        source_field="power_rule.if_power_below",
+        description="Pre-registered statistical power target for the N-extension rule",
+    )
+    reg.add(
+        "StudyPowerExtendN",
+        fmt_plain_int(pf_details["study_power_extend_n"]),
+        numeric=int(pf_details["study_power_extend_n"]),
+        source_file="configs/prereg.yaml",
+        source_field="power_rule.extend_primary_comparison_to",
+        description="Pre-registered extended sample size N under the power rule",
+    )
+    reg.add(
+        "PilotDroppedRowsN",
+        fmt_int(pf_details["pilot_dropped_rows_n"]),
+        numeric=int(pf_details["pilot_dropped_rows_n"]),
+        source_file="results/pilot/*.jsonl + configs/prereg.yaml",
+        source_field="12*pilot_questions - actual_pilot_rows",
+        description="Pilot generations dropped (1 pilot question missing seed-0 length match x 3 models x 2 distractor types)",
+    )
+    reg.add(
+        "FreezeSocalPreN",
+        fmt_int(pf_details["freeze_socal_pre_n"]),
+        numeric=int(pf_details["freeze_socal_pre_n"]),
+        source_file="data/sampling/main.json + data/frozen/freeze_report.md",
+        source_field="count(article_title=='Southern_California') pre-freeze",
+        description="Southern_California question count in initial main split before freeze",
+    )
+    reg.add(
+        "FreezeSocalPostN",
+        fmt_int(pf_details["freeze_socal_post_n"]),
+        numeric=int(pf_details["freeze_socal_post_n"]),
+        source_file="data/frozen/main.json + data/frozen/freeze_report.md",
+        source_field="count(article_title=='Southern_California') post-freeze",
+        description="Southern_California question count in frozen main split after Pass-2 cross-article replacement",
     )
 
     # Length matching & context token parity
@@ -1455,7 +1856,7 @@ def build_macros_and_tables(repo_root: Path) -> tuple[MacroRegistry, dict[str, s
 
             reg.add(
                 f"Exp{mtok}{ctok}Est",
-                fmt_signed(est, 2),
+                fmt_signed_dec(row["estimate_pts"], 2),
                 numeric=est,
                 source_file=src_exp,
                 source_field=f"{sf}.estimate_pts",
@@ -1463,7 +1864,7 @@ def build_macros_and_tables(repo_root: Path) -> tuple[MacroRegistry, dict[str, s
             )
             reg.add(
                 f"Exp{mtok}{ctok}Ci",
-                fmt_ci(lo, hi, signed=True),
+                fmt_ci_dec(row["ci_low_pts"], row["ci_high_pts"]),
                 numeric=None,
                 source_file=src_exp,
                 source_field=f"{sf}.ci",
@@ -1504,11 +1905,11 @@ def build_macros_and_tables(repo_root: Path) -> tuple[MacroRegistry, dict[str, s
                 )
                 reg.add(
                     f"Exp{mtok}{ctok}CoreSimCi",
-                    fmt_ci(core_lo, core_hi, signed=True),
+                    fmt_ci_dec(row["holm_core_gap_ci_low_pts"], row["holm_core_gap_ci_high_pts"]),
                     numeric=None,
                     source_file=src_exp,
                     source_field=f"{sf}.holm_core_gap_ci",
-                    description=f"Exploratory n=8 {metric_key} {cid} Core Gap Holm simultaneous CI",
+                    description=f"Exploratory n=8 {metric_key} {cid} Core Gap Holm step-level CI",
                 )
             reg.add(
                 f"Exp{mtok}{ctok}FullHolmP",
@@ -1528,11 +1929,11 @@ def build_macros_and_tables(repo_root: Path) -> tuple[MacroRegistry, dict[str, s
             )
             reg.add(
                 f"Exp{mtok}{ctok}FullSimCi",
-                fmt_ci(full_lo, full_hi, signed=True),
+                fmt_ci_dec(row["holm_full_ci_low_pts"], row["holm_full_ci_high_pts"]),
                 numeric=None,
                 source_file=src_exp,
                 source_field=f"{sf}.holm_full_ci",
-                description=f"Exploratory n=8 {metric_key} {cid} Full Holm simultaneous CI",
+                description=f"Exploratory n=8 {metric_key} {cid} Full Holm step-level CI",
             )
             reg.add(
                 f"Exp{mtok}{ctok}FullSimLevel",
@@ -2112,6 +2513,15 @@ def build_macros_and_tables(repo_root: Path) -> tuple[MacroRegistry, dict[str, s
                 description=f"{model_name} {subgroup} Gap F1 (pts)",
             )
 
+    reg.add(
+        "MechThreshCutoff",
+        fmt_float(WEAK_POOL_COSINE_CUTOFF, 2),
+        numeric=WEAK_POOL_COSINE_CUTOFF,
+        source_file="results/analysis/mechanism_diagnostics.csv",
+        source_field="retrieval_hardness_threshold.cutoff",
+        description="Post-hoc exploratory mean cosine similarity cut-off separating weak (<0.30) and strong (>=0.30) hard pools",
+    )
+
     thresh_specs = (
         ("Threshold < 0.30 (Weak Hard Pool)", "Weak"),
         ("Threshold >= 0.30 (Strong Hard Pool)", "Strong"),
@@ -2126,12 +2536,59 @@ def build_macros_and_tables(repo_root: Path) -> tuple[MacroRegistry, dict[str, s
             source_field=f"retrieval_hardness_threshold.{subgroup}.n_units",
             description=f"Question count for {subgroup}",
         )
+        reg.add(
+            f"MechThresh{ltok}CosMean",
+            fmt_float(parse_float(q8_th["score_mean"]), 4),
+            numeric=parse_float(q8_th["score_mean"]),
+            source_file=src_mech,
+            source_field=f"retrieval_hardness_threshold.{subgroup}.score_mean",
+            description=f"Mean hard-negative cosine similarity for {subgroup}",
+        )
         for model_name in CANONICAL_MODELS:
             mtok = MODEL_TOKENS[model_name]
             th_row = mech_thresh[(model_name, subgroup)]
+            hd = parse_float(th_row["hard_drop_em_pts"])
+            hd_lo = parse_float(th_row["hard_drop_em_ci_low_pts"])
+            hd_hi = parse_float(th_row["hard_drop_em_ci_high_pts"])
+            rd = parse_float(th_row["random_drop_em_pts"])
+            rd_lo = parse_float(th_row["random_drop_em_ci_low_pts"])
+            rd_hi = parse_float(th_row["random_drop_em_ci_high_pts"])
             gap = parse_float(th_row["gap_em_pts"])
             gap_lo = parse_float(th_row["gap_em_ci_low_pts"])
             gap_hi = parse_float(th_row["gap_em_ci_high_pts"])
+            gap_f1 = parse_float(th_row["gap_f1_pts"])
+            reg.add(
+                f"MechThresh{mtok}{ltok}HardDropEm",
+                fmt_signed(hd, 2),
+                numeric=hd,
+                source_file=src_mech,
+                source_field=f"retrieval_hardness_threshold.{model_name}.{subgroup}.hard_drop_em_pts",
+                description=f"{model_name} {subgroup} Hard Drop EM (pts)",
+            )
+            reg.add(
+                f"MechThresh{mtok}{ltok}HardDropEmCi",
+                fmt_ci(hd_lo, hd_hi, signed=True),
+                numeric=None,
+                source_file=src_mech,
+                source_field=f"retrieval_hardness_threshold.{model_name}.{subgroup}.hard_drop_em_ci",
+                description=f"{model_name} {subgroup} Hard Drop EM 95% CI",
+            )
+            reg.add(
+                f"MechThresh{mtok}{ltok}RandDropEm",
+                fmt_signed(rd, 2),
+                numeric=rd,
+                source_file=src_mech,
+                source_field=f"retrieval_hardness_threshold.{model_name}.{subgroup}.random_drop_em_pts",
+                description=f"{model_name} {subgroup} Random Drop EM (pts)",
+            )
+            reg.add(
+                f"MechThresh{mtok}{ltok}RandDropEmCi",
+                fmt_ci(rd_lo, rd_hi, signed=True),
+                numeric=None,
+                source_file=src_mech,
+                source_field=f"retrieval_hardness_threshold.{model_name}.{subgroup}.random_drop_em_ci",
+                description=f"{model_name} {subgroup} Random Drop EM 95% CI",
+            )
             reg.add(
                 f"MechThresh{mtok}{ltok}GapEm",
                 fmt_signed(gap, 2),
@@ -2148,6 +2605,60 @@ def build_macros_and_tables(repo_root: Path) -> tuple[MacroRegistry, dict[str, s
                 source_field=f"retrieval_hardness_threshold.{model_name}.{subgroup}.gap_em_ci",
                 description=f"{model_name} {subgroup} Gap EM 95% CI",
             )
+            reg.add(
+                f"MechThresh{mtok}{ltok}GapFone",
+                fmt_signed(gap_f1, 2),
+                numeric=gap_f1,
+                source_file=src_mech,
+                source_field=f"retrieval_hardness_threshold.{model_name}.{subgroup}.gap_f1_pts",
+                description=f"{model_name} {subgroup} Gap F1 (pts)",
+            )
+
+    # Same-article vs. cross-article hard-negative composition (n=8 drawn slots across seeds 0-2)
+    hard_art_stats = _compute_hard_pool_article_stats(repo_root, cutoff=WEAK_POOL_COSINE_CUTOFF)
+    src_frozen_art = "data/frozen/main.json + data/frozen/main_seed{0,1,2}.jsonl"
+    for pool_tok in ("Overall", "Strong", "Weak"):
+        st = hard_art_stats[pool_tok]
+        reg.add(
+            f"HardPool{pool_tok}SameArtPct",
+            fmt_float(st["same_pct"], 2),
+            numeric=round(float(st["same_pct"]), 4),
+            source_file=src_frozen_art,
+            source_field=f"{pool_tok.lower()}.same_article_pct",
+            description=f"Same-article hard-negative distractor percentage at n=8 ({pool_tok.lower()} pool)",
+        )
+        reg.add(
+            f"HardPool{pool_tok}CrossArtPct",
+            fmt_float(st["cross_pct"], 2),
+            numeric=round(float(st["cross_pct"]), 4),
+            source_file=src_frozen_art,
+            source_field=f"{pool_tok.lower()}.cross_article_pct",
+            description=f"Cross-article hard-negative distractor percentage at n=8 ({pool_tok.lower()} pool)",
+        )
+        reg.add(
+            f"HardPool{pool_tok}SameArtCount",
+            fmt_int(st["same_count"]),
+            numeric=int(st["same_count"]),
+            source_file=src_frozen_art,
+            source_field=f"{pool_tok.lower()}.same_article_slots",
+            description=f"Same-article hard-negative distractor slot count at n=8 ({pool_tok.lower()} pool)",
+        )
+        reg.add(
+            f"HardPool{pool_tok}CrossArtCount",
+            fmt_int(st["cross_count"]),
+            numeric=int(st["cross_count"]),
+            source_file=src_frozen_art,
+            source_field=f"{pool_tok.lower()}.cross_article_slots",
+            description=f"Cross-article hard-negative distractor slot count at n=8 ({pool_tok.lower()} pool)",
+        )
+        reg.add(
+            f"HardPool{pool_tok}TotalSlots",
+            fmt_int(st["total_slots"]),
+            numeric=int(st["total_slots"]),
+            source_file=src_frozen_art,
+            source_field=f"{pool_tok.lower()}.total_slots",
+            description=f"Total n=8 hard-negative distractor slots across seeds 0-2 ({pool_tok.lower()} pool)",
+        )
 
     # 6D. Qualitative flip pool counts (computed directly from results/Qwen3-8B__*.jsonl + flipped_items.csv)
     flip_counts = _compute_qwen8_flip_pool_counts(repo_root)
@@ -2247,6 +2758,41 @@ def build_macros_and_tables(repo_root: Path) -> tuple[MacroRegistry, dict[str, s
         description="Pure semantic flips (random_n8_mean_em==1.0) inside 20-item review sample",
     )
 
+    # 20-item qualitative flip taxonomy counts (mutually exclusive Option A majority-seed rule)
+    _, flip_tax_counts = classify_flipped_items_20(flip_csv_rows)
+    reg.add(
+        "FlipTaxSubN",
+        fmt_plain_int(flip_tax_counts[FLIP_TAX_SUB]),
+        numeric=int(flip_tax_counts[FLIP_TAX_SUB]),
+        source_file="results/analysis/flipped_items.csv",
+        source_field="taxonomy_option_a.sibling_entity_substitution",
+        description="20-item strict flip sample count: Sibling-Entity / Attribute Substitution",
+    )
+    reg.add(
+        "FlipTaxVerboseN",
+        fmt_plain_int(flip_tax_counts[FLIP_TAX_VERBOSE]),
+        numeric=int(flip_tax_counts[FLIP_TAX_VERBOSE]),
+        source_file="results/analysis/flipped_items.csv",
+        source_field="taxonomy_option_a.verbose_clause_copying",
+        description="20-item strict flip sample count: Verbose Clause Copying (>10w)",
+    )
+    reg.add(
+        "FlipTaxBoundaryN",
+        fmt_plain_int(flip_tax_counts[FLIP_TAX_BOUNDARY]),
+        numeric=int(flip_tax_counts[FLIP_TAX_BOUNDARY]),
+        source_file="results/analysis/flipped_items.csv",
+        source_field="taxonomy_option_a.span_boundary_over_extension_or_truncation",
+        description="20-item strict flip sample count: Span-Boundary Over-Extension / Truncation",
+    )
+    reg.add(
+        "FlipTaxParaphraseN",
+        fmt_plain_int(flip_tax_counts[FLIP_TAX_PARAPHRASE]),
+        numeric=int(flip_tax_counts[FLIP_TAX_PARAPHRASE]),
+        source_file="results/analysis/flipped_items.csv",
+        source_field="taxonomy_option_a.paraphrase_or_morphological_variant",
+        description="20-item strict flip sample count: Paraphrase / Morphological Variant",
+    )
+
     # =========================================================================
     # BUILD 6 PUBLICATION-READY BOOKTABS LATEX TABLES
     # =========================================================================
@@ -2300,11 +2846,11 @@ def _render_tab1_h1_primary(h1_by_metric: dict[str, dict[str, str]]) -> str:
             "\\bottomrule",
             "\\end{tabular}%",
             "}",
-            "\\caption{Pre-registered primary hypothesis H1 on \\texttt{Qwen3-8B} at $n{=}8$ "
-            "($N{=}500$ questions, 3 independent distractor seeds averaged per question, 10,000 paired bootstrap resamples; "
-            "$p < 0.0001$ denotes zero bootstrap exceedances at $B{=}10{,}000$ resolution). "
-            "Pre-registered criteria: Hard Drop $\\ge 5.0$ pts and Gap $\\ge 3.0$ pts with both 95\\% CIs excluding 0; "
-            "Decision Class (i) denotes full support on both criteria.}",
+            "\\caption{Pre-registered primary hypothesis H1 on Qwen3-8B at $n{=}8$ "
+            "($N{=}500$, 3 distractor seeds averaged per question, 10,000 paired bootstrap resamples; "
+            "$p < 0.0001$ indicates zero exceedances at $B{=}10{,}000$). "
+            "Both pre-registered criteria (Hard Drop $\\ge 5.0$ pts, Gap $\\ge 3.0$ pts, 95\\% CIs $> 0$) "
+            "pass on both metrics (Decision Class (i)).}",
             "\\label{tab:h1_primary}",
             "\\end{table*}",
             "",
@@ -2358,6 +2904,7 @@ def _render_tab2_dose_response(
             "\\begin{table*}[t]",
             "\\centering",
             "\\footnotesize",
+            "\\renewcommand{\\arraystretch}{0.93}",
             "\\setlength{\\tabcolsep}{4pt}",
             "\\resizebox{\\textwidth}{!}{%",
             "\\begin{tabular}{llrrrrrrrrr}",
@@ -2375,11 +2922,12 @@ def _render_tab2_dose_response(
             "\\bottomrule",
             "\\end{tabular}%",
             "}",
-            "\\caption{Full dose--response trajectory across all three models ($N{=}500$ questions; "
-            "3 independent distractor seeds averaged per question for $n\\in\\{1,2,4,8\\}$). "
-            "Drops are Oracle minus RAG EM (positive = degradation); Gap is Random minus Hard EM "
-            "(positive = greater semantic interference from hard negatives). Strict Valid reports "
-            "the share of outputs satisfying the $\\le 10$-word short-answer rule without forbidden prefixes.}",
+            "\\caption{Full dose--response trajectory across all three models ($N{=}500$; "
+            "3 distractor seeds averaged per question for $n\\in\\{1,2,4,8\\}$). "
+            "Drops are Oracle minus RAG EM (positive = loss); Gap is Random minus Hard EM "
+            "(positive = greater topical interference); Strict Valid is the share satisfying "
+            "$\\le 10$ words without boilerplate prefixes. "
+            "Bold highlights the primary $n{=}8$ dose; Llama-3.1-8B abbreviates Llama-3.1-8B-Instruct.}",
             "\\label{tab:dose_response}",
             "\\end{table*}",
             "",
@@ -2390,39 +2938,48 @@ def _render_tab2_dose_response(
 def _render_tab3_exploratory_summary(
     exp_primary_idx: dict[tuple[str, str], dict[str, str]],
 ) -> str:
-    specs = (
-        ("scale_gap", "Scale: Gap", "Qwen3-4B $-$ Qwen3-8B"),
-        ("scale_hard_drop", "Scale: Hard Drop", "Qwen3-4B $-$ Qwen3-8B"),
-        ("scale_random_drop", "Scale: Rand Drop", "Qwen3-4B $-$ Qwen3-8B"),
-        ("family_gap", "Family: Gap", "Qwen3-8B $-$ Llama-3.1-8B"),
-        ("family_hard_drop", "Family: Hard Drop", "Qwen3-8B $-$ Llama-3.1-8B"),
-        ("family_random_drop", "Family: Rand Drop", "Qwen3-8B $-$ Llama-3.1-8B"),
+    groups = (
+        (
+            "Scale: Qwen3-4B $-$ Qwen3-8B",
+            (
+                ("scale_gap", "Gap (Rand$-$Hard)"),
+                ("scale_hard_drop", "Hard Drop"),
+                ("scale_random_drop", "Rand Drop"),
+            ),
+        ),
+        (
+            "Family: Qwen3-8B $-$ Llama-3.1-8B-Instruct",
+            (
+                ("family_gap", "Gap (Rand$-$Hard)"),
+                ("family_hard_drop", "Hard Drop"),
+                ("family_random_drop", "Rand Drop"),
+            ),
+        ),
     )
 
-    rows_tex: list[str] = []
-    for idx, (cid, label, direction) in enumerate(specs):
-        if idx == 3:
-            rows_tex.append("\\midrule")
-        em_r = exp_primary_idx[("exact_match", cid)]
-        f1_r = exp_primary_idx[("token_f1", cid)]
-
-        def _fmt_block(r: dict[str, str]) -> str:
-            est = fmt_signed(parse_float(r["estimate_pts"]), 2)
-            ci = fmt_ci(parse_float(r["ci_low_pts"]), parse_float(r["ci_high_pts"]), signed=True)
-            rp = format_p_table_cell(parse_float(r["p_value"]), bold=False)
-            cp_raw = parse_optional_float(r["holm_core_gap_p_adj"])
-            cp = (
-                format_p_table_cell(cp_raw, bold=parse_bool(r["holm_core_gap_significant"]))
-                if cp_raw is not None
-                else "--"
-            )
-            fp_raw = parse_float(r["holm_full_p_adj"])
-            fp = format_p_table_cell(fp_raw, bold=parse_bool(r["holm_full_significant"]))
-            return f"{est} {ci} & {rp} & {cp} & {fp}"
-
-        rows_tex.append(
-            f"{label} & {direction} & {_fmt_block(em_r)} & {_fmt_block(f1_r)} \\\\"
+    def _fmt_block(r: dict[str, str]) -> str:
+        est = fmt_signed_dec(r["estimate_pts"], 2)
+        ci = fmt_ci_dec(r["ci_low_pts"], r["ci_high_pts"])
+        rp = format_p_table_cell(parse_float(r["p_value"]), bold=False)
+        cp_raw = parse_optional_float(r["holm_core_gap_p_adj"])
+        cp = (
+            format_p_table_cell(cp_raw, bold=parse_bool(r["holm_core_gap_significant"]))
+            if cp_raw is not None
+            else "--"
         )
+        fp_raw = parse_float(r["holm_full_p_adj"])
+        fp = format_p_table_cell(fp_raw, bold=parse_bool(r["holm_full_significant"]))
+        return f"{est} {ci} & {rp} & {cp} & {fp}"
+
+    rows_tex: list[str] = []
+    for g_idx, (group_header, specs) in enumerate(groups):
+        if g_idx > 0:
+            rows_tex.append("\\midrule")
+        rows_tex.append(f"\\multicolumn{{9}}{{l}}{{\\textbf{{{group_header}}}}} \\\\")
+        for cid, label in specs:
+            em_r = exp_primary_idx[("exact_match", cid)]
+            f1_r = exp_primary_idx[("token_f1", cid)]
+            rows_tex.append(f"\\quad {label} & {_fmt_block(em_r)} & {_fmt_block(f1_r)} \\\\")
 
     return "\n".join(
         [
@@ -2430,14 +2987,14 @@ def _render_tab3_exploratory_summary(
             "\\begin{table*}[t]",
             "\\centering",
             "\\footnotesize",
-            "\\setlength{\\tabcolsep}{3.5pt}",
+            "\\setlength{\\tabcolsep}{4pt}",
             "\\resizebox{\\textwidth}{!}{%",
-            "\\begin{tabular}{llrrrrrrrr}",
+            "\\begin{tabular}{lrrrrrrrr}",
             "\\toprule",
-            " & & \\multicolumn{4}{c}{\\textbf{Exact Match (Primary)}} & "
+            " & \\multicolumn{4}{c}{\\textbf{Exact Match (Primary)}} & "
             "\\multicolumn{4}{c}{\\textbf{Token F1 (Secondary)}} \\\\",
-            "\\cmidrule(lr){3-6}\\cmidrule(lr){7-10}",
-            "\\textbf{Contrast ($n{=}8$)} & \\textbf{Direction} & "
+            "\\cmidrule(lr){2-5}\\cmidrule(lr){6-9}",
+            "\\textbf{Contrast ($n{=}8$)} & "
             "\\textbf{Est [95\\% CI]} & \\textbf{Raw $p$} & \\textbf{Core $p_{\\text{adj}}$} & \\textbf{Full $p_{\\text{adj}}$} & "
             "\\textbf{Est [95\\% CI]} & \\textbf{Raw $p$} & \\textbf{Core $p_{\\text{adj}}$} & \\textbf{Full $p_{\\text{adj}}$} \\\\",
             "\\midrule",
@@ -2445,17 +3002,48 @@ def _render_tab3_exploratory_summary(
             "\\bottomrule",
             "\\end{tabular}%",
             "}",
-            "\\caption{Key pre-registered exploratory scale and model-family contrasts at $n{=}8$ "
-            "(10,000 paired bootstrap resamples; $<0.0001$ denotes zero bootstrap exceedances at $B{=}10{,}000$ resolution). "
-            "Core $p_{\\text{adj}}$ applies Holm--Bonferroni "
-            "correction across the pre-registered Core Gap family ($m{=}5$); Full $p_{\\text{adj}}$ "
-            "applies Holm--Bonferroni correction across all $m{=}15$ exploratory contrasts (Table~\\ref{tab:exploratory_full}). "
-            "Bold indicates Holm-significant adjusted $p < 0.05$.}",
+            "\\caption{Pre-registered exploratory scale and family contrasts at $n{=}8$ "
+            "(10,000 paired bootstrap resamples; $<0.0001$ indicates zero exceedances). "
+            "Core $p_{\\text{adj}}$ applies Holm--Bonferroni across the Core Gap family ($m{=}5$); "
+            "Full $p_{\\text{adj}}$ adjusts across all $m{=}15$ contrasts (Table~\\ref{tab:exploratory_full}). "
+            "Bold marks $p_{\\text{adj}} < 0.05$.}",
             "\\label{tab:exploratory_summary}",
             "\\end{table*}",
             "",
         ]
     )
+
+
+def _format_exploratory_contrast_label(contrast_id: str) -> str:
+    """Convert raw CSV `contrast_id` into clean human-readable ACL table text."""
+    fixed = {
+        "scale_gap": "Scale: Gap",
+        "scale_hard_drop": "Scale: Hard Drop",
+        "scale_random_drop": "Scale: Rand Drop",
+        "family_gap": "Family: Gap",
+        "family_hard_drop": "Family: Hard Drop",
+        "family_random_drop": "Family: Rand Drop",
+    }
+    if contrast_id in fixed:
+        return fixed[contrast_id]
+    for model_name in CANONICAL_MODELS:
+        prefix = f"{model_name}_stratified_"
+        if contrast_id.startswith(prefix):
+            suffix = contrast_id[len(prefix) :]
+            suffix_map = {
+                "gap": "Gap",
+                "hard_drop": "Hard Drop",
+                "random_drop": "Rand Drop",
+            }
+            return f"CB Strat. ({MODEL_DISPLAY[model_name]}): {suffix_map[suffix]}"
+    return latex_escape(contrast_id)
+
+
+def _format_exploratory_direction(direction: str) -> str:
+    """Convert raw CSV `direction` into clean human-readable ACL table text."""
+    if direction == "closed_book_wrong - closed_book_correct":
+        return "CB Wrong $-$ CB Correct"
+    return latex_escape(direction).replace(" - ", " $-$ ")
 
 
 def _render_tab3b_exploratory_full(exp_rows: list[dict[str, str]]) -> str:
@@ -2466,10 +3054,10 @@ def _render_tab3b_exploratory_full(exp_rows: list[dict[str, str]]) -> str:
     def _section_rows(rows: list[dict[str, str]]) -> list[str]:
         out: list[str] = []
         for r in rows:
-            cid = latex_escape(r["contrast_id"])
-            direction = latex_escape(r["direction"]).replace(" - ", " $-$ ")
-            est = fmt_signed(parse_float(r["estimate_pts"]), 2)
-            ci = fmt_ci(parse_float(r["ci_low_pts"]), parse_float(r["ci_high_pts"]), signed=True)
+            clabel = _format_exploratory_contrast_label(r["contrast_id"])
+            direction = _format_exploratory_direction(r["direction"])
+            est = fmt_signed_dec(r["estimate_pts"], 2)
+            ci = fmt_ci_dec(r["ci_low_pts"], r["ci_high_pts"])
             rp = format_p_table_cell(parse_float(r["p_value"]), bold=False)
             cp_raw = parse_optional_float(r["holm_core_gap_p_adj"])
             cp = (
@@ -2481,14 +3069,10 @@ def _render_tab3b_exploratory_full(exp_rows: list[dict[str, str]]) -> str:
                 parse_float(r["holm_full_p_adj"]),
                 bold=parse_bool(r["holm_full_significant"]),
             )
-            fsim = fmt_ci(
-                parse_float(r["holm_full_ci_low_pts"]),
-                parse_float(r["holm_full_ci_high_pts"]),
-                signed=True,
-            )
+            fsim = fmt_ci_dec(r["holm_full_ci_low_pts"], r["holm_full_ci_high_pts"])
             flvl = fmt_float(100.0 * parse_float(r["holm_full_ci_level"]), 2)
             out.append(
-                f"\\texttt{{{cid}}} & {direction} & {est} & {ci} & {rp} & {cp} & {fp} & {fsim} ({flvl}\\%) \\\\"
+                f"{clabel} & {direction} & {est} & {ci} & {rp} & {cp} & {fp} & {fsim} ({flvl}\\%) \\\\"
             )
         return out
 
@@ -2502,9 +3086,9 @@ def _render_tab3b_exploratory_full(exp_rows: list[dict[str, str]]) -> str:
             "\\resizebox{\\textwidth}{!}{%",
             "\\begin{tabular}{llrrrrrl}",
             "\\toprule",
-            "\\textbf{Contrast ID} & \\textbf{Direction} & \\textbf{Est (pts)} & \\textbf{Unadj. 95\\% CI} & "
+            "\\textbf{Contrast} & \\textbf{Direction} & \\textbf{Est (pts)} & \\textbf{Unadj. 95\\% CI} & "
             "\\textbf{Raw $p$} & \\textbf{Core $p_{\\text{adj}}$ ($m{=}5$)} & \\textbf{Full $p_{\\text{adj}}$ ($m{=}15$)} & "
-            "\\textbf{Full Holm Simult. CI} \\\\",
+            "\\textbf{Holm Step-Level CI} \\\\",
             "\\midrule",
             "\\multicolumn{8}{l}{\\textbf{Panel A: Exact Match (Primary Metric)}} \\\\",
             "\\midrule",
@@ -2517,10 +3101,11 @@ def _render_tab3b_exploratory_full(exp_rows: list[dict[str, str]]) -> str:
             "\\end{tabular}%",
             "}",
             "\\caption{Complete 15-contrast exploratory Holm--Bonferroni family at $n{=}8$ across "
-            "Exact Match (Panel A) and Token F1 (Panel B), including step-down adjusted $p$-values "
-            "for both the Core Gap family ($m{=}5$) and Full Exploratory family ($m{=}15$), together with "
-            "Full Holm simultaneous confidence intervals ($<0.0001$ denotes zero bootstrap exceedances at $B{=}10{,}000$ resolution). "
-            "Bold denotes $p_{\\text{adj}} < 0.05$.}",
+            "Exact Match (Panel A) and Token F1 (Panel B), reporting step-down adjusted $p$-values "
+            "for the Core Gap ($m{=}5$) and Full Exploratory ($m{=}15$) families alongside "
+            "Holm step-level marginal percentile CIs at rank-specific level $1 - \\alpha/(m - k + 1)$ "
+            "($<0.0001$ indicates zero exceedances at $B{=}10{,}000$; bold marks $p_{\\text{adj}} < 0.05$; "
+            "CB = closed-book, Llama-3.1-8B = Llama-3.1-8B-Instruct).}",
             "\\label{tab:exploratory_full}",
             "\\end{table*}",
             "",
@@ -2543,16 +3128,26 @@ def _render_tab4_mechanisms(
         n_v = parse_int(vrow["n_units"])
         hc, ht, hp = inv_gold_stats[(model_name, "hard_negative_n8")]
         rc, rt, rp = inv_gold_stats[(model_name, "random_length_matched_n8")]
+        v_hd = (
+            f"{fmt_signed(parse_float(vrow['hard_drop_em_pts']), 2)} "
+            f"{fmt_ci(parse_float(vrow['hard_drop_em_ci_low_pts']), parse_float(vrow['hard_drop_em_ci_high_pts']))}"
+        )
+        v_rd = (
+            f"{fmt_signed(parse_float(vrow['random_drop_em_pts']), 2)} "
+            f"{fmt_ci(parse_float(vrow['random_drop_em_ci_low_pts']), parse_float(vrow['random_drop_em_ci_high_pts']))}"
+        )
+        v_gap = (
+            f"{fmt_signed(parse_float(vrow['gap_em_pts']), 2)} "
+            f"{fmt_ci(parse_float(vrow['gap_em_ci_low_pts']), parse_float(vrow['gap_em_ci_high_pts']))}"
+        )
         panel_a_rows.append(
             f"\\textbf{{{mdisp}}} & {n_v}/500 & "
             f"{fmt_signed(parse_float(h_all['drop_vs_oracle_em_pts']), 2)} / "
-            f"{fmt_signed(parse_float(r_all['drop_vs_oracle_em_pts']), 2)} & "
+            f"{fmt_signed(parse_float(r_all['drop_vs_oracle_em_pts']), 2)} / "
             f"{fmt_signed(parse_float(h_all['gap_em_pts']), 2)} & "
-            f"{fmt_signed(parse_float(vrow['hard_drop_em_pts']), 2)} / "
-            f"{fmt_signed(parse_float(vrow['random_drop_em_pts']), 2)} & "
-            f"{fmt_signed(parse_float(vrow['gap_em_pts']), 2)} & "
-            f"{hc}/{ht} ({fmt_float(hp, 1)}\\%) & "
-            f"{rc}/{rt} ({fmt_float(rp, 1)}\\%) \\\\"
+            f"{v_hd} & {v_rd} & {v_gap} & "
+            f"{hc}/{ht} ({fmt_float(hp, 2)}\\%) & "
+            f"{rc}/{rt} ({fmt_float(rp, 2)}\\%) \\\\"
         )
 
     panel_b_rows: list[str] = []
@@ -2577,10 +3172,11 @@ def _render_tab4_mechanisms(
             "\\resizebox{\\textwidth}{!}{%",
             "\\begin{tabular}{lccccccc}",
             "\\toprule",
-            "\\multicolumn{8}{l}{\\textbf{Panel A: Format-Length Decomposition at $n{=}8$ (All-Rows vs.\\ Strictly-Valid $\\le 10$w Paired Subset \\& Invalid Gold Containment)}} \\\\",
+            "\\multicolumn{8}{l}{\\textbf{Panel A: Format-Length Decomposition at $n{=}8$ (All-Rows vs.\\ Strictly-Valid Paired Subset [95\\% CI] \\& Invalid Gold Containment)}} \\\\",
             "\\midrule",
-            "\\textbf{Model} & \\textbf{Valid $N$} & \\textbf{All Hard/Rand Drop} & \\textbf{All Gap} & "
-            "\\textbf{Valid Hard/Rand Drop} & \\textbf{Valid Gap} & \\textbf{Inv. w/ Gold (Hard)} & \\textbf{Inv. w/ Gold (Rand)} \\\\",
+            "\\textbf{Model} & \\textbf{Valid $N$} & \\textbf{All Hard/Rand/Gap} & "
+            "\\textbf{Valid Hard Drop [95\\% CI]} & \\textbf{Valid Rand Drop [95\\% CI]} & \\textbf{Valid Gap [95\\% CI]} & "
+            "\\textbf{Inv. w/ Gold (Hard)} & \\textbf{Inv. w/ Gold (Rand)} \\\\",
             "\\midrule",
             *panel_a_rows,
             "\\midrule",
@@ -2593,12 +3189,11 @@ def _render_tab4_mechanisms(
             "\\bottomrule",
             "\\end{tabular}%",
             "}",
-            "\\caption{Descriptive mechanism diagnostics at $n{=}8$ (excluded from the exploratory Holm family). "
-            "Panel A separates format-length verbosity penalties ($>10$ words) from concise semantic interference by "
-            "comparing all-row drops against the paired subset where oracle and all 6 RAG draws satisfy $\\le 10$ words, "
-            "alongside the share of invalid ($>10$-word) outputs that still contain an exact gold answer span. "
-            "Panel B evaluates positional attention bias across Early ($n{=}474$), Middle ($n{=}589$), and Late ($n{=}437$) "
-            "gold insertion slots, reporting Middle minus mean Edge (Early, Late) in percentage points.}",
+            "\\caption{Descriptive mechanism diagnostics at $n{=}8$ (outside Holm families; Llama-3.1-8B = Llama-3.1-8B-Instruct). "
+            "Panel A compares all-row EM drops against the post-outcome paired subset whose oracle and all six $n{=}8$ outputs "
+            "are strictly valid ($\\le 10$ words, non-empty, no boilerplate prefix; Qwen3-8B's concise hard-drop CI spans zero), "
+            "alongside exact gold-span containment among all invalid rows (predominantly $>10$ words, plus 1--6 boilerplate rows). "
+            "Panel B reports positional EM/F1 across Early ($n{=}474$), Middle ($n{=}589$), and Late ($n{=}437$) gold slots, with Middle minus mean Edge (pts).}",
             "\\label{tab:mechanisms}",
             "\\end{table*}",
             "",
@@ -2609,33 +3204,52 @@ def _render_tab4_mechanisms(
 def _render_tab5_failure_taxonomy(flip_csv_rows: list[dict[str, str]]) -> str:
     by_rank = {parse_int(r["sample_rank"]): r for r in flip_csv_rows}
     rows_tex: list[str] = []
-    prev_class: str | None = None
 
+    # Group curated specs by failure class preserving exact order (2 rows per class)
+    grouped: list[tuple[str, list[tuple[int, str]]]] = []
     for rank, expected_qid, fail_class in CURATED_FAILURE_SPECS:
-        if rank not in by_rank:
-            raise KeyError(f"Curated failure example rank={rank} not found in flipped_items.csv")
-        r = by_rank[rank]
-        if r["qid"] != expected_qid:
-            raise ValueError(
-                f"flipped_items.csv rank={rank} qid mismatch: got {r['qid']!r}, expected {expected_qid!r}"
-            )
-        if prev_class is not None and fail_class != prev_class:
+        if not grouped or grouped[-1][0] != fail_class:
+            grouped.append((fail_class, [(rank, expected_qid)]))
+        else:
+            grouped[-1][1].append((rank, expected_qid))
+
+    for g_idx, (fail_class, items) in enumerate(grouped):
+        if g_idx > 0:
             rows_tex.append("\\midrule")
-        prev_class = fail_class
+        class_tex = latex_escape(fail_class).replace("(>10w)", "($>10$w)")
+        n_rows = len(items)
+        for item_idx, (rank, expected_qid) in enumerate(items):
+            if rank not in by_rank:
+                raise KeyError(f"Curated failure example rank={rank} not found in flipped_items.csv")
+            r = by_rank[rank]
+            if r["qid"] != expected_qid:
+                raise ValueError(
+                    f"flipped_items.csv rank={rank} qid mismatch: got {r['qid']!r}, expected {expected_qid!r}"
+                )
+            if not verify_seed0_verbatim_in_context(r):
+                raise ValueError(
+                    f"Table 5 curated row rank={rank} ({expected_qid}) seed-0 output is NOT a verbatim "
+                    f"substring of its retrieved seed-0 context: {r['hard_n8_seed0_answer']!r}"
+                )
 
-        article_clean = r["article_title"].replace("_", " ")
-        q_tex = latex_escape(r["question"])
-        art_tex = latex_escape(article_clean)
-        oracle_tex = latex_escape(r["oracle_answer"])
-        hard0_tex = latex_escape(r["hard_n8_seed0_answer"])
-        rand_em_pct = fmt_float(100.0 * parse_float(r["random_n8_mean_em"]), 1)
-        hard_f1_pct = fmt_float(100.0 * parse_float(r["hard_n8_mean_f1"]), 1)
-        class_tex = latex_escape(fail_class)
+            article_clean = r["article_title"].replace("_", " ")
+            q_tex = latex_escape(r["question"])
+            art_tex = latex_escape(article_clean)
+            art_suffix = "$^\\dagger$" if rank == 11 else ""
+            oracle_tex = latex_escape(r["oracle_answer"])
+            hard0_tex = latex_escape(r["hard_n8_seed0_answer"])
+            rand_em_pct = fmt_float(100.0 * parse_float(r["random_n8_mean_em"]), 1)
+            hard_f1_pct = fmt_float(100.0 * parse_float(r["hard_n8_mean_f1"]), 1)
 
-        rows_tex.append(
-            f"{class_tex} & {q_tex} (\\textit{{{art_tex}}}) & {oracle_tex} & "
-            f"{hard0_tex} & {rand_em_pct}\\% / {hard_f1_pct}\\% \\\\"
-        )
+            class_cell = (
+                f"\\multirow{{{n_rows}}}{{2.25cm}}{{\\raggedright {class_tex}}}"
+                if item_idx == 0
+                else ""
+            )
+            rows_tex.append(
+                f"{class_cell} & {q_tex} (\\textit{{{art_tex}}}){art_suffix} & {oracle_tex} & "
+                f"{hard0_tex} & {rand_em_pct}\\% / {hard_f1_pct}\\% \\\\"
+            )
 
     return "\n".join(
         [
@@ -2644,7 +3258,7 @@ def _render_tab5_failure_taxonomy(flip_csv_rows: list[dict[str, str]]) -> str:
             "\\centering",
             "\\scriptsize",
             "\\setlength{\\tabcolsep}{4pt}",
-            "\\begin{tabularx}{\\textwidth}{p{2.5cm} >{\\raggedright\\arraybackslash}p{3.9cm} >{\\raggedright\\arraybackslash}p{2.3cm} >{\\raggedright\\arraybackslash}X r}",
+            "\\begin{tabularx}{\\textwidth}{p{2.25cm} >{\\raggedright\\arraybackslash}p{4.0cm} >{\\raggedright\\arraybackslash}p{2.2cm} >{\\raggedright\\arraybackslash}X r}",
             "\\toprule",
             "\\textbf{Failure Class} & \\textbf{Question (Article)} & \\textbf{Oracle ($n{=}0$)} & "
             "\\textbf{Hard $n{=}8$ Output (Seed 0, Verbatim)} & \\textbf{Rand EM / Hard F1} \\\\",
@@ -2652,10 +3266,13 @@ def _render_tab5_failure_taxonomy(flip_csv_rows: list[dict[str, str]]) -> str:
             *rows_tex,
             "\\bottomrule",
             "\\end{tabularx}",
-            "\\caption{Qualitative failure taxonomy on \\texttt{Qwen3-8B} strict 3-seed flips "
-            "(Oracle EM $= 1$, Hard $n{=}8$ EM $= 0/3$), showing two verbatim examples per failure class "
-            "read directly from \\texttt{results/analysis/flipped\\_items.csv}. Rand EM is the 3-seed mean EM "
-            "under length-matched random distractors; Hard F1 is the 3-seed mean token F1 under hard negatives.}",
+            "\\caption{Curated verbatim examples from the 20-item Qwen3-8B strict 3-seed flip sample "
+            "(Oracle EM $= 1$, Hard $n{=}8$ EM $= 0/3$). Every seed-0 output shown is a verified verbatim "
+            "substring of its retrieved context. Rand EM is 3-seed mean EM under random controls; "
+            "Hard F1 is 3-seed mean token F1 under hard negatives. "
+            "$^\\dagger$Construction (Rand EM $= 0.0\\%$) illustrates volume-triggered verbosity "
+            "(identical failure under random controls), whereas Islamism (Rand EM $= 100.0\\%$) "
+            "illustrates hard-distractor-triggered verbosity.}",
             "\\label{tab:failure_taxonomy}",
             "\\end{table*}",
             "",
@@ -2669,7 +3286,7 @@ def export_paper_assets(
     *,
     copy_figures: bool = True,
 ) -> dict[str, Any]:
-    """Export macros, manifest JSON, 6 LaTeX tables, and copy analysis vector PDFs."""
+    """Export macros, manifest JSON, 6 LaTeX tables, and render polished ACL paper vector PDFs."""
     report_dir = (out_dir or (repo_root / "report")).resolve()
     gen_dir = report_dir / "generated"
     tables_dir = gen_dir / "tables"
@@ -2692,23 +3309,21 @@ def export_paper_assets(
         tpath.write_text(content, encoding="utf-8", newline="\n")
         written_tables.append(tpath)
 
-    copied_figures: list[Path] = []
+    rendered_figures: list[Path] = []
     if copy_figures:
-        analysis_dir = repo_root / "results" / "analysis"
-        for pdf_name in ANALYSIS_FIGURE_PDFS:
-            src_pdf = analysis_dir / pdf_name
-            if not src_pdf.exists():
-                raise FileNotFoundError(f"Expected analysis vector PDF not found: {src_pdf}")
-            dst_pdf = figures_dir / pdf_name
-            shutil.copyfile(src_pdf, dst_pdf)
-            copied_figures.append(dst_pdf)
+        rendered_map = render_paper_figures(
+            repo_root=repo_root,
+            pdf_out_dir=figures_dir,
+            preview_png_dir=None,
+        )
+        rendered_figures = [rendered_map[pdf_name] for pdf_name in ANALYSIS_FIGURE_PDFS]
 
     return {
         "macro_count": len(reg.entries),
         "macros_tex": macros_tex_path,
         "macros_manifest": manifest_json_path,
         "tables": written_tables,
-        "figures": copied_figures,
+        "figures": rendered_figures,
     }
 
 
