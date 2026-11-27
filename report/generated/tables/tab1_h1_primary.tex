@@ -8,11 +8,11 @@
 \toprule
 \textbf{Metric} & \textbf{Oracle} & \textbf{Hard $n{=}8$} & \textbf{Rand $n{=}8$} & \textbf{Hard Drop [95\% CI]} & \textbf{Rand Drop [95\% CI]} & \textbf{Gap (Rand$-$Hard) [95\% CI]} & \textbf{Class} \\
 \midrule
-Exact Match (Primary) & 71.00 & 63.20 & 67.13 & \textbf{+7.80 [+4.73, +10.93]} ($p=0.0000$) & +3.87 [+0.87, +6.87] ($p=0.0120$) & \textbf{+3.93 [+2.00, +6.00]} ($p=0.0002$) & (i) \\
-Token F1 (Secondary) & 84.87 & 79.29 & 82.29 & \textbf{+5.59 [+3.26, +7.92]} ($p=0.0000$) & +2.58 [+0.41, +4.77] ($p=0.0212$) & \textbf{+3.00 [+1.42, +4.58]} ($p=0.0004$) & (i) \\
+Exact Match (Primary) & 71.00 & 63.20 & 67.13 & \textbf{+7.80 [+4.73, +10.93]} ($p < 0.0001$) & +3.87 [+0.87, +6.87] ($p = 0.0120$) & \textbf{+3.93 [+2.00, +6.00]} ($p = 0.0002$) & (i) \\
+Token F1 (Secondary) & 84.87 & 79.29 & 82.29 & \textbf{+5.59 [+3.26, +7.92]} ($p < 0.0001$) & +2.58 [+0.41, +4.77] ($p = 0.0212$) & \textbf{+3.00 [+1.42, +4.58]} ($p = 0.0004$) & (i) \\
 \bottomrule
 \end{tabular}%
 }
-\caption{Pre-registered primary hypothesis H1 on \texttt{Qwen3-8B} at $n{=}8$ ($N{=}500$ questions, 3 independent distractor seeds averaged per question, 10,000 paired bootstrap resamples). Pre-registered criteria: Hard Drop $\ge 5.0$ pts and Gap $\ge 3.0$ pts with both 95\% CIs excluding 0; Decision Class (i) denotes full support on both criteria.}
+\caption{Pre-registered primary hypothesis H1 on \texttt{Qwen3-8B} at $n{=}8$ ($N{=}500$ questions, 3 independent distractor seeds averaged per question, 10,000 paired bootstrap resamples; $p < 0.0001$ denotes zero bootstrap exceedances at $B{=}10{,}000$ resolution). Pre-registered criteria: Hard Drop $\ge 5.0$ pts and Gap $\ge 3.0$ pts with both 95\% CIs excluding 0; Decision Class (i) denotes full support on both criteria.}
 \label{tab:h1_primary}
 \end{table*}

@@ -1,6 +1,6 @@
 {
   "generator": "scripts/export_paper_assets.py",
-  "macro_count": 1205,
+  "macro_count": 1389,
   "macros": {
     "StudyMainN": {
       "macro": "\\StudyMainN",
@@ -666,6 +666,14 @@
       "source_field": "exact_match.hard_drop_p_value",
       "description": "Primary H1 Qwen3-8B exact_match hard_drop bootstrap p-value"
     },
+    "PrimaryEmHardDropPExpr": {
+      "macro": "\\PrimaryEmHardDropPExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/h1_primary_verdict.csv",
+      "source_field": "exact_match.hard_drop_p_value",
+      "description": "Primary H1 Qwen3-8B exact_match hard_drop ACL display p-value expression"
+    },
     "PrimaryEmRandDrop": {
       "macro": "\\PrimaryEmRandDrop",
       "value": "+3.87",
@@ -706,6 +714,14 @@
       "source_field": "exact_match.random_drop_p_value",
       "description": "Primary H1 Qwen3-8B exact_match random_drop bootstrap p-value"
     },
+    "PrimaryEmRandDropPExpr": {
+      "macro": "\\PrimaryEmRandDropPExpr",
+      "value": "$p = 0.0120$",
+      "numeric": 0.012,
+      "source_file": "results/analysis/h1_primary_verdict.csv",
+      "source_field": "exact_match.random_drop_p_value",
+      "description": "Primary H1 Qwen3-8B exact_match random_drop ACL display p-value expression"
+    },
     "PrimaryEmGap": {
       "macro": "\\PrimaryEmGap",
       "value": "+3.93",
@@ -745,6 +761,14 @@
       "source_file": "results/analysis/h1_primary_verdict.csv",
       "source_field": "exact_match.gap_p_value",
       "description": "Primary H1 Qwen3-8B exact_match gap bootstrap p-value"
+    },
+    "PrimaryEmGapPExpr": {
+      "macro": "\\PrimaryEmGapPExpr",
+      "value": "$p = 0.0002$",
+      "numeric": 0.0002,
+      "source_file": "results/analysis/h1_primary_verdict.csv",
+      "source_field": "exact_match.gap_p_value",
+      "description": "Primary H1 Qwen3-8B exact_match gap ACL display p-value expression"
     },
     "PrimaryEmDecisionClass": {
       "macro": "\\PrimaryEmDecisionClass",
@@ -842,6 +866,14 @@
       "source_field": "token_f1.hard_drop_p_value",
       "description": "Primary H1 Qwen3-8B token_f1 hard_drop bootstrap p-value"
     },
+    "PrimaryFoneHardDropPExpr": {
+      "macro": "\\PrimaryFoneHardDropPExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/h1_primary_verdict.csv",
+      "source_field": "token_f1.hard_drop_p_value",
+      "description": "Primary H1 Qwen3-8B token_f1 hard_drop ACL display p-value expression"
+    },
     "PrimaryFoneRandDrop": {
       "macro": "\\PrimaryFoneRandDrop",
       "value": "+2.58",
@@ -882,6 +914,14 @@
       "source_field": "token_f1.random_drop_p_value",
       "description": "Primary H1 Qwen3-8B token_f1 random_drop bootstrap p-value"
     },
+    "PrimaryFoneRandDropPExpr": {
+      "macro": "\\PrimaryFoneRandDropPExpr",
+      "value": "$p = 0.0212$",
+      "numeric": 0.0212,
+      "source_file": "results/analysis/h1_primary_verdict.csv",
+      "source_field": "token_f1.random_drop_p_value",
+      "description": "Primary H1 Qwen3-8B token_f1 random_drop ACL display p-value expression"
+    },
     "PrimaryFoneGap": {
       "macro": "\\PrimaryFoneGap",
       "value": "+3.00",
@@ -921,6 +961,14 @@
       "source_file": "results/analysis/h1_primary_verdict.csv",
       "source_field": "token_f1.gap_p_value",
       "description": "Primary H1 Qwen3-8B token_f1 gap bootstrap p-value"
+    },
+    "PrimaryFoneGapPExpr": {
+      "macro": "\\PrimaryFoneGapPExpr",
+      "value": "$p = 0.0004$",
+      "numeric": 0.0004,
+      "source_file": "results/analysis/h1_primary_verdict.csv",
+      "source_field": "token_f1.gap_p_value",
+      "description": "Primary H1 Qwen3-8B token_f1 gap ACL display p-value expression"
     },
     "PrimaryFoneDecisionClass": {
       "macro": "\\PrimaryFoneDecisionClass",
@@ -1170,6 +1218,14 @@
       "source_field": "Qwen3-8B.rag.hard_negative.n1.drop_vs_oracle_em_p_value",
       "description": "Qwen3-8B HardOne EM drop vs oracle p-value"
     },
+    "DoseQwenEightHardOneDropEmPExpr": {
+      "macro": "\\DoseQwenEightHardOneDropEmPExpr",
+      "value": "$p = 0.0034$",
+      "numeric": 0.0034,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-8B.rag.hard_negative.n1.drop_vs_oracle_em_p_value",
+      "description": "Qwen3-8B HardOne EM drop vs oracle ACL display p-value expression"
+    },
     "DoseQwenEightHardOneDropFone": {
       "macro": "\\DoseQwenEightHardOneDropFone",
       "value": "+1.89",
@@ -1193,6 +1249,14 @@
       "source_file": "results/analysis/dose_response_summary.csv",
       "source_field": "Qwen3-8B.rag.hard_negative.n1.drop_vs_oracle_f1_p_value",
       "description": "Qwen3-8B HardOne Token F1 drop vs oracle p-value"
+    },
+    "DoseQwenEightHardOneDropFonePExpr": {
+      "macro": "\\DoseQwenEightHardOneDropFonePExpr",
+      "value": "$p = 0.0068$",
+      "numeric": 0.0068,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-8B.rag.hard_negative.n1.drop_vs_oracle_f1_p_value",
+      "description": "Qwen3-8B HardOne Token F1 drop vs oracle ACL display p-value expression"
     },
     "DoseQwenEightGapOneEm": {
       "macro": "\\DoseQwenEightGapOneEm",
@@ -1218,6 +1282,14 @@
       "source_field": "Qwen3-8B.rag.hard_negative.n1.gap_em_p_value",
       "description": "Qwen3-8B n=1 hard-vs-random EM gap p-value"
     },
+    "DoseQwenEightGapOneEmPExpr": {
+      "macro": "\\DoseQwenEightGapOneEmPExpr",
+      "value": "$p = 0.0370$",
+      "numeric": 0.037,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-8B.rag.hard_negative.n1.gap_em_p_value",
+      "description": "Qwen3-8B n=1 hard-vs-random EM gap ACL display p-value expression"
+    },
     "DoseQwenEightGapOneFone": {
       "macro": "\\DoseQwenEightGapOneFone",
       "value": "+1.19",
@@ -1241,6 +1313,14 @@
       "source_file": "results/analysis/dose_response_summary.csv",
       "source_field": "Qwen3-8B.rag.hard_negative.n1.gap_f1_p_value",
       "description": "Qwen3-8B n=1 hard-vs-random F1 gap p-value"
+    },
+    "DoseQwenEightGapOneFonePExpr": {
+      "macro": "\\DoseQwenEightGapOneFonePExpr",
+      "value": "$p = 0.0176$",
+      "numeric": 0.0176,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-8B.rag.hard_negative.n1.gap_f1_p_value",
+      "description": "Qwen3-8B n=1 hard-vs-random F1 gap ACL display p-value expression"
     },
     "DoseQwenEightRandOneEm": {
       "macro": "\\DoseQwenEightRandOneEm",
@@ -1338,6 +1418,14 @@
       "source_field": "Qwen3-8B.rag.random_length_matched.n1.drop_vs_oracle_em_p_value",
       "description": "Qwen3-8B RandOne EM drop vs oracle p-value"
     },
+    "DoseQwenEightRandOneDropEmPExpr": {
+      "macro": "\\DoseQwenEightRandOneDropEmPExpr",
+      "value": "$p = 0.1718$",
+      "numeric": 0.1718,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-8B.rag.random_length_matched.n1.drop_vs_oracle_em_p_value",
+      "description": "Qwen3-8B RandOne EM drop vs oracle ACL display p-value expression"
+    },
     "DoseQwenEightRandOneDropFone": {
       "macro": "\\DoseQwenEightRandOneDropFone",
       "value": "+0.69",
@@ -1361,6 +1449,14 @@
       "source_file": "results/analysis/dose_response_summary.csv",
       "source_field": "Qwen3-8B.rag.random_length_matched.n1.drop_vs_oracle_f1_p_value",
       "description": "Qwen3-8B RandOne Token F1 drop vs oracle p-value"
+    },
+    "DoseQwenEightRandOneDropFonePExpr": {
+      "macro": "\\DoseQwenEightRandOneDropFonePExpr",
+      "value": "$p = 0.2944$",
+      "numeric": 0.2944,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-8B.rag.random_length_matched.n1.drop_vs_oracle_f1_p_value",
+      "description": "Qwen3-8B RandOne Token F1 drop vs oracle ACL display p-value expression"
     },
     "DoseQwenEightHardTwoEm": {
       "macro": "\\DoseQwenEightHardTwoEm",
@@ -1458,6 +1554,14 @@
       "source_field": "Qwen3-8B.rag.hard_negative.n2.drop_vs_oracle_em_p_value",
       "description": "Qwen3-8B HardTwo EM drop vs oracle p-value"
     },
+    "DoseQwenEightHardTwoDropEmPExpr": {
+      "macro": "\\DoseQwenEightHardTwoDropEmPExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-8B.rag.hard_negative.n2.drop_vs_oracle_em_p_value",
+      "description": "Qwen3-8B HardTwo EM drop vs oracle ACL display p-value expression"
+    },
     "DoseQwenEightHardTwoDropFone": {
       "macro": "\\DoseQwenEightHardTwoDropFone",
       "value": "+3.49",
@@ -1481,6 +1585,14 @@
       "source_file": "results/analysis/dose_response_summary.csv",
       "source_field": "Qwen3-8B.rag.hard_negative.n2.drop_vs_oracle_f1_p_value",
       "description": "Qwen3-8B HardTwo Token F1 drop vs oracle p-value"
+    },
+    "DoseQwenEightHardTwoDropFonePExpr": {
+      "macro": "\\DoseQwenEightHardTwoDropFonePExpr",
+      "value": "$p = 0.0006$",
+      "numeric": 0.0006,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-8B.rag.hard_negative.n2.drop_vs_oracle_f1_p_value",
+      "description": "Qwen3-8B HardTwo Token F1 drop vs oracle ACL display p-value expression"
     },
     "DoseQwenEightGapTwoEm": {
       "macro": "\\DoseQwenEightGapTwoEm",
@@ -1506,6 +1618,14 @@
       "source_field": "Qwen3-8B.rag.hard_negative.n2.gap_em_p_value",
       "description": "Qwen3-8B n=2 hard-vs-random EM gap p-value"
     },
+    "DoseQwenEightGapTwoEmPExpr": {
+      "macro": "\\DoseQwenEightGapTwoEmPExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-8B.rag.hard_negative.n2.gap_em_p_value",
+      "description": "Qwen3-8B n=2 hard-vs-random EM gap ACL display p-value expression"
+    },
     "DoseQwenEightGapTwoFone": {
       "macro": "\\DoseQwenEightGapTwoFone",
       "value": "+2.58",
@@ -1529,6 +1649,14 @@
       "source_file": "results/analysis/dose_response_summary.csv",
       "source_field": "Qwen3-8B.rag.hard_negative.n2.gap_f1_p_value",
       "description": "Qwen3-8B n=2 hard-vs-random F1 gap p-value"
+    },
+    "DoseQwenEightGapTwoFonePExpr": {
+      "macro": "\\DoseQwenEightGapTwoFonePExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-8B.rag.hard_negative.n2.gap_f1_p_value",
+      "description": "Qwen3-8B n=2 hard-vs-random F1 gap ACL display p-value expression"
     },
     "DoseQwenEightRandTwoEm": {
       "macro": "\\DoseQwenEightRandTwoEm",
@@ -1626,6 +1754,14 @@
       "source_field": "Qwen3-8B.rag.random_length_matched.n2.drop_vs_oracle_em_p_value",
       "description": "Qwen3-8B RandTwo EM drop vs oracle p-value"
     },
+    "DoseQwenEightRandTwoDropEmPExpr": {
+      "macro": "\\DoseQwenEightRandTwoDropEmPExpr",
+      "value": "$p = 0.2022$",
+      "numeric": 0.2022,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-8B.rag.random_length_matched.n2.drop_vs_oracle_em_p_value",
+      "description": "Qwen3-8B RandTwo EM drop vs oracle ACL display p-value expression"
+    },
     "DoseQwenEightRandTwoDropFone": {
       "macro": "\\DoseQwenEightRandTwoDropFone",
       "value": "+0.90",
@@ -1649,6 +1785,14 @@
       "source_file": "results/analysis/dose_response_summary.csv",
       "source_field": "Qwen3-8B.rag.random_length_matched.n2.drop_vs_oracle_f1_p_value",
       "description": "Qwen3-8B RandTwo Token F1 drop vs oracle p-value"
+    },
+    "DoseQwenEightRandTwoDropFonePExpr": {
+      "macro": "\\DoseQwenEightRandTwoDropFonePExpr",
+      "value": "$p = 0.2690$",
+      "numeric": 0.269,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-8B.rag.random_length_matched.n2.drop_vs_oracle_f1_p_value",
+      "description": "Qwen3-8B RandTwo Token F1 drop vs oracle ACL display p-value expression"
     },
     "DoseQwenEightHardFourEm": {
       "macro": "\\DoseQwenEightHardFourEm",
@@ -1746,6 +1890,14 @@
       "source_field": "Qwen3-8B.rag.hard_negative.n4.drop_vs_oracle_em_p_value",
       "description": "Qwen3-8B HardFour EM drop vs oracle p-value"
     },
+    "DoseQwenEightHardFourDropEmPExpr": {
+      "macro": "\\DoseQwenEightHardFourDropEmPExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-8B.rag.hard_negative.n4.drop_vs_oracle_em_p_value",
+      "description": "Qwen3-8B HardFour EM drop vs oracle ACL display p-value expression"
+    },
     "DoseQwenEightHardFourDropFone": {
       "macro": "\\DoseQwenEightHardFourDropFone",
       "value": "+3.85",
@@ -1769,6 +1921,14 @@
       "source_file": "results/analysis/dose_response_summary.csv",
       "source_field": "Qwen3-8B.rag.hard_negative.n4.drop_vs_oracle_f1_p_value",
       "description": "Qwen3-8B HardFour Token F1 drop vs oracle p-value"
+    },
+    "DoseQwenEightHardFourDropFonePExpr": {
+      "macro": "\\DoseQwenEightHardFourDropFonePExpr",
+      "value": "$p = 0.0006$",
+      "numeric": 0.0006,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-8B.rag.hard_negative.n4.drop_vs_oracle_f1_p_value",
+      "description": "Qwen3-8B HardFour Token F1 drop vs oracle ACL display p-value expression"
     },
     "DoseQwenEightGapFourEm": {
       "macro": "\\DoseQwenEightGapFourEm",
@@ -1794,6 +1954,14 @@
       "source_field": "Qwen3-8B.rag.hard_negative.n4.gap_em_p_value",
       "description": "Qwen3-8B n=4 hard-vs-random EM gap p-value"
     },
+    "DoseQwenEightGapFourEmPExpr": {
+      "macro": "\\DoseQwenEightGapFourEmPExpr",
+      "value": "$p = 0.0036$",
+      "numeric": 0.0036,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-8B.rag.hard_negative.n4.gap_em_p_value",
+      "description": "Qwen3-8B n=4 hard-vs-random EM gap ACL display p-value expression"
+    },
     "DoseQwenEightGapFourFone": {
       "macro": "\\DoseQwenEightGapFourFone",
       "value": "+2.21",
@@ -1817,6 +1985,14 @@
       "source_file": "results/analysis/dose_response_summary.csv",
       "source_field": "Qwen3-8B.rag.hard_negative.n4.gap_f1_p_value",
       "description": "Qwen3-8B n=4 hard-vs-random F1 gap p-value"
+    },
+    "DoseQwenEightGapFourFonePExpr": {
+      "macro": "\\DoseQwenEightGapFourFonePExpr",
+      "value": "$p = 0.0006$",
+      "numeric": 0.0006,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-8B.rag.hard_negative.n4.gap_f1_p_value",
+      "description": "Qwen3-8B n=4 hard-vs-random F1 gap ACL display p-value expression"
     },
     "DoseQwenEightRandFourEm": {
       "macro": "\\DoseQwenEightRandFourEm",
@@ -1914,6 +2090,14 @@
       "source_field": "Qwen3-8B.rag.random_length_matched.n4.drop_vs_oracle_em_p_value",
       "description": "Qwen3-8B RandFour EM drop vs oracle p-value"
     },
+    "DoseQwenEightRandFourDropEmPExpr": {
+      "macro": "\\DoseQwenEightRandFourDropEmPExpr",
+      "value": "$p = 0.0462$",
+      "numeric": 0.0462,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-8B.rag.random_length_matched.n4.drop_vs_oracle_em_p_value",
+      "description": "Qwen3-8B RandFour EM drop vs oracle ACL display p-value expression"
+    },
     "DoseQwenEightRandFourDropFone": {
       "macro": "\\DoseQwenEightRandFourDropFone",
       "value": "+1.63",
@@ -1937,6 +2121,14 @@
       "source_file": "results/analysis/dose_response_summary.csv",
       "source_field": "Qwen3-8B.rag.random_length_matched.n4.drop_vs_oracle_f1_p_value",
       "description": "Qwen3-8B RandFour Token F1 drop vs oracle p-value"
+    },
+    "DoseQwenEightRandFourDropFonePExpr": {
+      "macro": "\\DoseQwenEightRandFourDropFonePExpr",
+      "value": "$p = 0.1182$",
+      "numeric": 0.1182,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-8B.rag.random_length_matched.n4.drop_vs_oracle_f1_p_value",
+      "description": "Qwen3-8B RandFour Token F1 drop vs oracle ACL display p-value expression"
     },
     "DoseQwenEightHardEightEm": {
       "macro": "\\DoseQwenEightHardEightEm",
@@ -2034,6 +2226,14 @@
       "source_field": "Qwen3-8B.rag.hard_negative.n8.drop_vs_oracle_em_p_value",
       "description": "Qwen3-8B HardEight EM drop vs oracle p-value"
     },
+    "DoseQwenEightHardEightDropEmPExpr": {
+      "macro": "\\DoseQwenEightHardEightDropEmPExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-8B.rag.hard_negative.n8.drop_vs_oracle_em_p_value",
+      "description": "Qwen3-8B HardEight EM drop vs oracle ACL display p-value expression"
+    },
     "DoseQwenEightHardEightDropFone": {
       "macro": "\\DoseQwenEightHardEightDropFone",
       "value": "+5.59",
@@ -2057,6 +2257,14 @@
       "source_file": "results/analysis/dose_response_summary.csv",
       "source_field": "Qwen3-8B.rag.hard_negative.n8.drop_vs_oracle_f1_p_value",
       "description": "Qwen3-8B HardEight Token F1 drop vs oracle p-value"
+    },
+    "DoseQwenEightHardEightDropFonePExpr": {
+      "macro": "\\DoseQwenEightHardEightDropFonePExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-8B.rag.hard_negative.n8.drop_vs_oracle_f1_p_value",
+      "description": "Qwen3-8B HardEight Token F1 drop vs oracle ACL display p-value expression"
     },
     "DoseQwenEightGapEightEm": {
       "macro": "\\DoseQwenEightGapEightEm",
@@ -2082,6 +2290,14 @@
       "source_field": "Qwen3-8B.rag.hard_negative.n8.gap_em_p_value",
       "description": "Qwen3-8B n=8 hard-vs-random EM gap p-value"
     },
+    "DoseQwenEightGapEightEmPExpr": {
+      "macro": "\\DoseQwenEightGapEightEmPExpr",
+      "value": "$p = 0.0002$",
+      "numeric": 0.0002,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-8B.rag.hard_negative.n8.gap_em_p_value",
+      "description": "Qwen3-8B n=8 hard-vs-random EM gap ACL display p-value expression"
+    },
     "DoseQwenEightGapEightFone": {
       "macro": "\\DoseQwenEightGapEightFone",
       "value": "+3.00",
@@ -2105,6 +2321,14 @@
       "source_file": "results/analysis/dose_response_summary.csv",
       "source_field": "Qwen3-8B.rag.hard_negative.n8.gap_f1_p_value",
       "description": "Qwen3-8B n=8 hard-vs-random F1 gap p-value"
+    },
+    "DoseQwenEightGapEightFonePExpr": {
+      "macro": "\\DoseQwenEightGapEightFonePExpr",
+      "value": "$p = 0.0004$",
+      "numeric": 0.0004,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-8B.rag.hard_negative.n8.gap_f1_p_value",
+      "description": "Qwen3-8B n=8 hard-vs-random F1 gap ACL display p-value expression"
     },
     "DoseQwenEightRandEightEm": {
       "macro": "\\DoseQwenEightRandEightEm",
@@ -2202,6 +2426,14 @@
       "source_field": "Qwen3-8B.rag.random_length_matched.n8.drop_vs_oracle_em_p_value",
       "description": "Qwen3-8B RandEight EM drop vs oracle p-value"
     },
+    "DoseQwenEightRandEightDropEmPExpr": {
+      "macro": "\\DoseQwenEightRandEightDropEmPExpr",
+      "value": "$p = 0.0120$",
+      "numeric": 0.012,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-8B.rag.random_length_matched.n8.drop_vs_oracle_em_p_value",
+      "description": "Qwen3-8B RandEight EM drop vs oracle ACL display p-value expression"
+    },
     "DoseQwenEightRandEightDropFone": {
       "macro": "\\DoseQwenEightRandEightDropFone",
       "value": "+2.58",
@@ -2225,6 +2457,14 @@
       "source_file": "results/analysis/dose_response_summary.csv",
       "source_field": "Qwen3-8B.rag.random_length_matched.n8.drop_vs_oracle_f1_p_value",
       "description": "Qwen3-8B RandEight Token F1 drop vs oracle p-value"
+    },
+    "DoseQwenEightRandEightDropFonePExpr": {
+      "macro": "\\DoseQwenEightRandEightDropFonePExpr",
+      "value": "$p = 0.0212$",
+      "numeric": 0.0212,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-8B.rag.random_length_matched.n8.drop_vs_oracle_f1_p_value",
+      "description": "Qwen3-8B RandEight Token F1 drop vs oracle ACL display p-value expression"
     },
     "DoseQwenFourCbEm": {
       "macro": "\\DoseQwenFourCbEm",
@@ -2466,6 +2706,14 @@
       "source_field": "Qwen3-4B.rag.hard_negative.n1.drop_vs_oracle_em_p_value",
       "description": "Qwen3-4B HardOne EM drop vs oracle p-value"
     },
+    "DoseQwenFourHardOneDropEmPExpr": {
+      "macro": "\\DoseQwenFourHardOneDropEmPExpr",
+      "value": "$p = 0.0022$",
+      "numeric": 0.0022,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-4B.rag.hard_negative.n1.drop_vs_oracle_em_p_value",
+      "description": "Qwen3-4B HardOne EM drop vs oracle ACL display p-value expression"
+    },
     "DoseQwenFourHardOneDropFone": {
       "macro": "\\DoseQwenFourHardOneDropFone",
       "value": "+1.96",
@@ -2489,6 +2737,14 @@
       "source_file": "results/analysis/dose_response_summary.csv",
       "source_field": "Qwen3-4B.rag.hard_negative.n1.drop_vs_oracle_f1_p_value",
       "description": "Qwen3-4B HardOne Token F1 drop vs oracle p-value"
+    },
+    "DoseQwenFourHardOneDropFonePExpr": {
+      "macro": "\\DoseQwenFourHardOneDropFonePExpr",
+      "value": "$p = 0.0218$",
+      "numeric": 0.0218,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-4B.rag.hard_negative.n1.drop_vs_oracle_f1_p_value",
+      "description": "Qwen3-4B HardOne Token F1 drop vs oracle ACL display p-value expression"
     },
     "DoseQwenFourGapOneEm": {
       "macro": "\\DoseQwenFourGapOneEm",
@@ -2514,6 +2770,14 @@
       "source_field": "Qwen3-4B.rag.hard_negative.n1.gap_em_p_value",
       "description": "Qwen3-4B n=1 hard-vs-random EM gap p-value"
     },
+    "DoseQwenFourGapOneEmPExpr": {
+      "macro": "\\DoseQwenFourGapOneEmPExpr",
+      "value": "$p = 0.0050$",
+      "numeric": 0.005,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-4B.rag.hard_negative.n1.gap_em_p_value",
+      "description": "Qwen3-4B n=1 hard-vs-random EM gap ACL display p-value expression"
+    },
     "DoseQwenFourGapOneFone": {
       "macro": "\\DoseQwenFourGapOneFone",
       "value": "+1.72",
@@ -2537,6 +2801,14 @@
       "source_file": "results/analysis/dose_response_summary.csv",
       "source_field": "Qwen3-4B.rag.hard_negative.n1.gap_f1_p_value",
       "description": "Qwen3-4B n=1 hard-vs-random F1 gap p-value"
+    },
+    "DoseQwenFourGapOneFonePExpr": {
+      "macro": "\\DoseQwenFourGapOneFonePExpr",
+      "value": "$p = 0.0050$",
+      "numeric": 0.005,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-4B.rag.hard_negative.n1.gap_f1_p_value",
+      "description": "Qwen3-4B n=1 hard-vs-random F1 gap ACL display p-value expression"
     },
     "DoseQwenFourRandOneEm": {
       "macro": "\\DoseQwenFourRandOneEm",
@@ -2634,6 +2906,14 @@
       "source_field": "Qwen3-4B.rag.random_length_matched.n1.drop_vs_oracle_em_p_value",
       "description": "Qwen3-4B RandOne EM drop vs oracle p-value"
     },
+    "DoseQwenFourRandOneDropEmPExpr": {
+      "macro": "\\DoseQwenFourRandOneDropEmPExpr",
+      "value": "$p = 0.3574$",
+      "numeric": 0.3574,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-4B.rag.random_length_matched.n1.drop_vs_oracle_em_p_value",
+      "description": "Qwen3-4B RandOne EM drop vs oracle ACL display p-value expression"
+    },
     "DoseQwenFourRandOneDropFone": {
       "macro": "\\DoseQwenFourRandOneDropFone",
       "value": "+0.24",
@@ -2657,6 +2937,14 @@
       "source_file": "results/analysis/dose_response_summary.csv",
       "source_field": "Qwen3-4B.rag.random_length_matched.n1.drop_vs_oracle_f1_p_value",
       "description": "Qwen3-4B RandOne Token F1 drop vs oracle p-value"
+    },
+    "DoseQwenFourRandOneDropFonePExpr": {
+      "macro": "\\DoseQwenFourRandOneDropFonePExpr",
+      "value": "$p = 0.7708$",
+      "numeric": 0.7708,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-4B.rag.random_length_matched.n1.drop_vs_oracle_f1_p_value",
+      "description": "Qwen3-4B RandOne Token F1 drop vs oracle ACL display p-value expression"
     },
     "DoseQwenFourHardTwoEm": {
       "macro": "\\DoseQwenFourHardTwoEm",
@@ -2754,6 +3042,14 @@
       "source_field": "Qwen3-4B.rag.hard_negative.n2.drop_vs_oracle_em_p_value",
       "description": "Qwen3-4B HardTwo EM drop vs oracle p-value"
     },
+    "DoseQwenFourHardTwoDropEmPExpr": {
+      "macro": "\\DoseQwenFourHardTwoDropEmPExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-4B.rag.hard_negative.n2.drop_vs_oracle_em_p_value",
+      "description": "Qwen3-4B HardTwo EM drop vs oracle ACL display p-value expression"
+    },
     "DoseQwenFourHardTwoDropFone": {
       "macro": "\\DoseQwenFourHardTwoDropFone",
       "value": "+3.66",
@@ -2777,6 +3073,14 @@
       "source_file": "results/analysis/dose_response_summary.csv",
       "source_field": "Qwen3-4B.rag.hard_negative.n2.drop_vs_oracle_f1_p_value",
       "description": "Qwen3-4B HardTwo Token F1 drop vs oracle p-value"
+    },
+    "DoseQwenFourHardTwoDropFonePExpr": {
+      "macro": "\\DoseQwenFourHardTwoDropFonePExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-4B.rag.hard_negative.n2.drop_vs_oracle_f1_p_value",
+      "description": "Qwen3-4B HardTwo Token F1 drop vs oracle ACL display p-value expression"
     },
     "DoseQwenFourGapTwoEm": {
       "macro": "\\DoseQwenFourGapTwoEm",
@@ -2802,6 +3106,14 @@
       "source_field": "Qwen3-4B.rag.hard_negative.n2.gap_em_p_value",
       "description": "Qwen3-4B n=2 hard-vs-random EM gap p-value"
     },
+    "DoseQwenFourGapTwoEmPExpr": {
+      "macro": "\\DoseQwenFourGapTwoEmPExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-4B.rag.hard_negative.n2.gap_em_p_value",
+      "description": "Qwen3-4B n=2 hard-vs-random EM gap ACL display p-value expression"
+    },
     "DoseQwenFourGapTwoFone": {
       "macro": "\\DoseQwenFourGapTwoFone",
       "value": "+3.11",
@@ -2825,6 +3137,14 @@
       "source_file": "results/analysis/dose_response_summary.csv",
       "source_field": "Qwen3-4B.rag.hard_negative.n2.gap_f1_p_value",
       "description": "Qwen3-4B n=2 hard-vs-random F1 gap p-value"
+    },
+    "DoseQwenFourGapTwoFonePExpr": {
+      "macro": "\\DoseQwenFourGapTwoFonePExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-4B.rag.hard_negative.n2.gap_f1_p_value",
+      "description": "Qwen3-4B n=2 hard-vs-random F1 gap ACL display p-value expression"
     },
     "DoseQwenFourRandTwoEm": {
       "macro": "\\DoseQwenFourRandTwoEm",
@@ -2922,6 +3242,14 @@
       "source_field": "Qwen3-4B.rag.random_length_matched.n2.drop_vs_oracle_em_p_value",
       "description": "Qwen3-4B RandTwo EM drop vs oracle p-value"
     },
+    "DoseQwenFourRandTwoDropEmPExpr": {
+      "macro": "\\DoseQwenFourRandTwoDropEmPExpr",
+      "value": "$p = 0.2608$",
+      "numeric": 0.2608,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-4B.rag.random_length_matched.n2.drop_vs_oracle_em_p_value",
+      "description": "Qwen3-4B RandTwo EM drop vs oracle ACL display p-value expression"
+    },
     "DoseQwenFourRandTwoDropFone": {
       "macro": "\\DoseQwenFourRandTwoDropFone",
       "value": "+0.54",
@@ -2945,6 +3273,14 @@
       "source_file": "results/analysis/dose_response_summary.csv",
       "source_field": "Qwen3-4B.rag.random_length_matched.n2.drop_vs_oracle_f1_p_value",
       "description": "Qwen3-4B RandTwo Token F1 drop vs oracle p-value"
+    },
+    "DoseQwenFourRandTwoDropFonePExpr": {
+      "macro": "\\DoseQwenFourRandTwoDropFonePExpr",
+      "value": "$p = 0.5528$",
+      "numeric": 0.5528,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-4B.rag.random_length_matched.n2.drop_vs_oracle_f1_p_value",
+      "description": "Qwen3-4B RandTwo Token F1 drop vs oracle ACL display p-value expression"
     },
     "DoseQwenFourHardFourEm": {
       "macro": "\\DoseQwenFourHardFourEm",
@@ -3042,6 +3378,14 @@
       "source_field": "Qwen3-4B.rag.hard_negative.n4.drop_vs_oracle_em_p_value",
       "description": "Qwen3-4B HardFour EM drop vs oracle p-value"
     },
+    "DoseQwenFourHardFourDropEmPExpr": {
+      "macro": "\\DoseQwenFourHardFourDropEmPExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-4B.rag.hard_negative.n4.drop_vs_oracle_em_p_value",
+      "description": "Qwen3-4B HardFour EM drop vs oracle ACL display p-value expression"
+    },
     "DoseQwenFourHardFourDropFone": {
       "macro": "\\DoseQwenFourHardFourDropFone",
       "value": "+5.57",
@@ -3065,6 +3409,14 @@
       "source_file": "results/analysis/dose_response_summary.csv",
       "source_field": "Qwen3-4B.rag.hard_negative.n4.drop_vs_oracle_f1_p_value",
       "description": "Qwen3-4B HardFour Token F1 drop vs oracle p-value"
+    },
+    "DoseQwenFourHardFourDropFonePExpr": {
+      "macro": "\\DoseQwenFourHardFourDropFonePExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-4B.rag.hard_negative.n4.drop_vs_oracle_f1_p_value",
+      "description": "Qwen3-4B HardFour Token F1 drop vs oracle ACL display p-value expression"
     },
     "DoseQwenFourGapFourEm": {
       "macro": "\\DoseQwenFourGapFourEm",
@@ -3090,6 +3442,14 @@
       "source_field": "Qwen3-4B.rag.hard_negative.n4.gap_em_p_value",
       "description": "Qwen3-4B n=4 hard-vs-random EM gap p-value"
     },
+    "DoseQwenFourGapFourEmPExpr": {
+      "macro": "\\DoseQwenFourGapFourEmPExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-4B.rag.hard_negative.n4.gap_em_p_value",
+      "description": "Qwen3-4B n=4 hard-vs-random EM gap ACL display p-value expression"
+    },
     "DoseQwenFourGapFourFone": {
       "macro": "\\DoseQwenFourGapFourFone",
       "value": "+5.07",
@@ -3113,6 +3473,14 @@
       "source_file": "results/analysis/dose_response_summary.csv",
       "source_field": "Qwen3-4B.rag.hard_negative.n4.gap_f1_p_value",
       "description": "Qwen3-4B n=4 hard-vs-random F1 gap p-value"
+    },
+    "DoseQwenFourGapFourFonePExpr": {
+      "macro": "\\DoseQwenFourGapFourFonePExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-4B.rag.hard_negative.n4.gap_f1_p_value",
+      "description": "Qwen3-4B n=4 hard-vs-random F1 gap ACL display p-value expression"
     },
     "DoseQwenFourRandFourEm": {
       "macro": "\\DoseQwenFourRandFourEm",
@@ -3210,6 +3578,14 @@
       "source_field": "Qwen3-4B.rag.random_length_matched.n4.drop_vs_oracle_em_p_value",
       "description": "Qwen3-4B RandFour EM drop vs oracle p-value"
     },
+    "DoseQwenFourRandFourDropEmPExpr": {
+      "macro": "\\DoseQwenFourRandFourDropEmPExpr",
+      "value": "$p = 0.6816$",
+      "numeric": 0.6816,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-4B.rag.random_length_matched.n4.drop_vs_oracle_em_p_value",
+      "description": "Qwen3-4B RandFour EM drop vs oracle ACL display p-value expression"
+    },
     "DoseQwenFourRandFourDropFone": {
       "macro": "\\DoseQwenFourRandFourDropFone",
       "value": "+0.51",
@@ -3233,6 +3609,14 @@
       "source_file": "results/analysis/dose_response_summary.csv",
       "source_field": "Qwen3-4B.rag.random_length_matched.n4.drop_vs_oracle_f1_p_value",
       "description": "Qwen3-4B RandFour Token F1 drop vs oracle p-value"
+    },
+    "DoseQwenFourRandFourDropFonePExpr": {
+      "macro": "\\DoseQwenFourRandFourDropFonePExpr",
+      "value": "$p = 0.6050$",
+      "numeric": 0.605,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-4B.rag.random_length_matched.n4.drop_vs_oracle_f1_p_value",
+      "description": "Qwen3-4B RandFour Token F1 drop vs oracle ACL display p-value expression"
     },
     "DoseQwenFourHardEightEm": {
       "macro": "\\DoseQwenFourHardEightEm",
@@ -3330,6 +3714,14 @@
       "source_field": "Qwen3-4B.rag.hard_negative.n8.drop_vs_oracle_em_p_value",
       "description": "Qwen3-4B HardEight EM drop vs oracle p-value"
     },
+    "DoseQwenFourHardEightDropEmPExpr": {
+      "macro": "\\DoseQwenFourHardEightDropEmPExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-4B.rag.hard_negative.n8.drop_vs_oracle_em_p_value",
+      "description": "Qwen3-4B HardEight EM drop vs oracle ACL display p-value expression"
+    },
     "DoseQwenFourHardEightDropFone": {
       "macro": "\\DoseQwenFourHardEightDropFone",
       "value": "+9.33",
@@ -3353,6 +3745,14 @@
       "source_file": "results/analysis/dose_response_summary.csv",
       "source_field": "Qwen3-4B.rag.hard_negative.n8.drop_vs_oracle_f1_p_value",
       "description": "Qwen3-4B HardEight Token F1 drop vs oracle p-value"
+    },
+    "DoseQwenFourHardEightDropFonePExpr": {
+      "macro": "\\DoseQwenFourHardEightDropFonePExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-4B.rag.hard_negative.n8.drop_vs_oracle_f1_p_value",
+      "description": "Qwen3-4B HardEight Token F1 drop vs oracle ACL display p-value expression"
     },
     "DoseQwenFourGapEightEm": {
       "macro": "\\DoseQwenFourGapEightEm",
@@ -3378,6 +3778,14 @@
       "source_field": "Qwen3-4B.rag.hard_negative.n8.gap_em_p_value",
       "description": "Qwen3-4B n=8 hard-vs-random EM gap p-value"
     },
+    "DoseQwenFourGapEightEmPExpr": {
+      "macro": "\\DoseQwenFourGapEightEmPExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-4B.rag.hard_negative.n8.gap_em_p_value",
+      "description": "Qwen3-4B n=8 hard-vs-random EM gap ACL display p-value expression"
+    },
     "DoseQwenFourGapEightFone": {
       "macro": "\\DoseQwenFourGapEightFone",
       "value": "+6.54",
@@ -3401,6 +3809,14 @@
       "source_file": "results/analysis/dose_response_summary.csv",
       "source_field": "Qwen3-4B.rag.hard_negative.n8.gap_f1_p_value",
       "description": "Qwen3-4B n=8 hard-vs-random F1 gap p-value"
+    },
+    "DoseQwenFourGapEightFonePExpr": {
+      "macro": "\\DoseQwenFourGapEightFonePExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-4B.rag.hard_negative.n8.gap_f1_p_value",
+      "description": "Qwen3-4B n=8 hard-vs-random F1 gap ACL display p-value expression"
     },
     "DoseQwenFourRandEightEm": {
       "macro": "\\DoseQwenFourRandEightEm",
@@ -3498,6 +3914,14 @@
       "source_field": "Qwen3-4B.rag.random_length_matched.n8.drop_vs_oracle_em_p_value",
       "description": "Qwen3-4B RandEight EM drop vs oracle p-value"
     },
+    "DoseQwenFourRandEightDropEmPExpr": {
+      "macro": "\\DoseQwenFourRandEightDropEmPExpr",
+      "value": "$p = 0.0574$",
+      "numeric": 0.0574,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-4B.rag.random_length_matched.n8.drop_vs_oracle_em_p_value",
+      "description": "Qwen3-4B RandEight EM drop vs oracle ACL display p-value expression"
+    },
     "DoseQwenFourRandEightDropFone": {
       "macro": "\\DoseQwenFourRandEightDropFone",
       "value": "+2.79",
@@ -3521,6 +3945,14 @@
       "source_file": "results/analysis/dose_response_summary.csv",
       "source_field": "Qwen3-4B.rag.random_length_matched.n8.drop_vs_oracle_f1_p_value",
       "description": "Qwen3-4B RandEight Token F1 drop vs oracle p-value"
+    },
+    "DoseQwenFourRandEightDropFonePExpr": {
+      "macro": "\\DoseQwenFourRandEightDropFonePExpr",
+      "value": "$p = 0.0140$",
+      "numeric": 0.014,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Qwen3-4B.rag.random_length_matched.n8.drop_vs_oracle_f1_p_value",
+      "description": "Qwen3-4B RandEight Token F1 drop vs oracle ACL display p-value expression"
     },
     "DoseLlamaEightCbEm": {
       "macro": "\\DoseLlamaEightCbEm",
@@ -3762,6 +4194,14 @@
       "source_field": "Llama-3.1-8B-Instruct.rag.hard_negative.n1.drop_vs_oracle_em_p_value",
       "description": "Llama-3.1-8B-Instruct HardOne EM drop vs oracle p-value"
     },
+    "DoseLlamaEightHardOneDropEmPExpr": {
+      "macro": "\\DoseLlamaEightHardOneDropEmPExpr",
+      "value": "$p = 0.0026$",
+      "numeric": 0.0026,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Llama-3.1-8B-Instruct.rag.hard_negative.n1.drop_vs_oracle_em_p_value",
+      "description": "Llama-3.1-8B-Instruct HardOne EM drop vs oracle ACL display p-value expression"
+    },
     "DoseLlamaEightHardOneDropFone": {
       "macro": "\\DoseLlamaEightHardOneDropFone",
       "value": "+1.99",
@@ -3785,6 +4225,14 @@
       "source_file": "results/analysis/dose_response_summary.csv",
       "source_field": "Llama-3.1-8B-Instruct.rag.hard_negative.n1.drop_vs_oracle_f1_p_value",
       "description": "Llama-3.1-8B-Instruct HardOne Token F1 drop vs oracle p-value"
+    },
+    "DoseLlamaEightHardOneDropFonePExpr": {
+      "macro": "\\DoseLlamaEightHardOneDropFonePExpr",
+      "value": "$p = 0.0128$",
+      "numeric": 0.0128,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Llama-3.1-8B-Instruct.rag.hard_negative.n1.drop_vs_oracle_f1_p_value",
+      "description": "Llama-3.1-8B-Instruct HardOne Token F1 drop vs oracle ACL display p-value expression"
     },
     "DoseLlamaEightGapOneEm": {
       "macro": "\\DoseLlamaEightGapOneEm",
@@ -3810,6 +4258,14 @@
       "source_field": "Llama-3.1-8B-Instruct.rag.hard_negative.n1.gap_em_p_value",
       "description": "Llama-3.1-8B-Instruct n=1 hard-vs-random EM gap p-value"
     },
+    "DoseLlamaEightGapOneEmPExpr": {
+      "macro": "\\DoseLlamaEightGapOneEmPExpr",
+      "value": "$p = 0.0642$",
+      "numeric": 0.0642,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Llama-3.1-8B-Instruct.rag.hard_negative.n1.gap_em_p_value",
+      "description": "Llama-3.1-8B-Instruct n=1 hard-vs-random EM gap ACL display p-value expression"
+    },
     "DoseLlamaEightGapOneFone": {
       "macro": "\\DoseLlamaEightGapOneFone",
       "value": "-0.30",
@@ -3833,6 +4289,14 @@
       "source_file": "results/analysis/dose_response_summary.csv",
       "source_field": "Llama-3.1-8B-Instruct.rag.hard_negative.n1.gap_f1_p_value",
       "description": "Llama-3.1-8B-Instruct n=1 hard-vs-random F1 gap p-value"
+    },
+    "DoseLlamaEightGapOneFonePExpr": {
+      "macro": "\\DoseLlamaEightGapOneFonePExpr",
+      "value": "$p = 0.6192$",
+      "numeric": 0.6192,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Llama-3.1-8B-Instruct.rag.hard_negative.n1.gap_f1_p_value",
+      "description": "Llama-3.1-8B-Instruct n=1 hard-vs-random F1 gap ACL display p-value expression"
     },
     "DoseLlamaEightRandOneEm": {
       "macro": "\\DoseLlamaEightRandOneEm",
@@ -3930,6 +4394,14 @@
       "source_field": "Llama-3.1-8B-Instruct.rag.random_length_matched.n1.drop_vs_oracle_em_p_value",
       "description": "Llama-3.1-8B-Instruct RandOne EM drop vs oracle p-value"
     },
+    "DoseLlamaEightRandOneDropEmPExpr": {
+      "macro": "\\DoseLlamaEightRandOneDropEmPExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Llama-3.1-8B-Instruct.rag.random_length_matched.n1.drop_vs_oracle_em_p_value",
+      "description": "Llama-3.1-8B-Instruct RandOne EM drop vs oracle ACL display p-value expression"
+    },
     "DoseLlamaEightRandOneDropFone": {
       "macro": "\\DoseLlamaEightRandOneDropFone",
       "value": "+2.30",
@@ -3953,6 +4425,14 @@
       "source_file": "results/analysis/dose_response_summary.csv",
       "source_field": "Llama-3.1-8B-Instruct.rag.random_length_matched.n1.drop_vs_oracle_f1_p_value",
       "description": "Llama-3.1-8B-Instruct RandOne Token F1 drop vs oracle p-value"
+    },
+    "DoseLlamaEightRandOneDropFonePExpr": {
+      "macro": "\\DoseLlamaEightRandOneDropFonePExpr",
+      "value": "$p = 0.0014$",
+      "numeric": 0.0014,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Llama-3.1-8B-Instruct.rag.random_length_matched.n1.drop_vs_oracle_f1_p_value",
+      "description": "Llama-3.1-8B-Instruct RandOne Token F1 drop vs oracle ACL display p-value expression"
     },
     "DoseLlamaEightHardTwoEm": {
       "macro": "\\DoseLlamaEightHardTwoEm",
@@ -4050,6 +4530,14 @@
       "source_field": "Llama-3.1-8B-Instruct.rag.hard_negative.n2.drop_vs_oracle_em_p_value",
       "description": "Llama-3.1-8B-Instruct HardTwo EM drop vs oracle p-value"
     },
+    "DoseLlamaEightHardTwoDropEmPExpr": {
+      "macro": "\\DoseLlamaEightHardTwoDropEmPExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Llama-3.1-8B-Instruct.rag.hard_negative.n2.drop_vs_oracle_em_p_value",
+      "description": "Llama-3.1-8B-Instruct HardTwo EM drop vs oracle ACL display p-value expression"
+    },
     "DoseLlamaEightHardTwoDropFone": {
       "macro": "\\DoseLlamaEightHardTwoDropFone",
       "value": "+5.40",
@@ -4073,6 +4561,14 @@
       "source_file": "results/analysis/dose_response_summary.csv",
       "source_field": "Llama-3.1-8B-Instruct.rag.hard_negative.n2.drop_vs_oracle_f1_p_value",
       "description": "Llama-3.1-8B-Instruct HardTwo Token F1 drop vs oracle p-value"
+    },
+    "DoseLlamaEightHardTwoDropFonePExpr": {
+      "macro": "\\DoseLlamaEightHardTwoDropFonePExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Llama-3.1-8B-Instruct.rag.hard_negative.n2.drop_vs_oracle_f1_p_value",
+      "description": "Llama-3.1-8B-Instruct HardTwo Token F1 drop vs oracle ACL display p-value expression"
     },
     "DoseLlamaEightGapTwoEm": {
       "macro": "\\DoseLlamaEightGapTwoEm",
@@ -4098,6 +4594,14 @@
       "source_field": "Llama-3.1-8B-Instruct.rag.hard_negative.n2.gap_em_p_value",
       "description": "Llama-3.1-8B-Instruct n=2 hard-vs-random EM gap p-value"
     },
+    "DoseLlamaEightGapTwoEmPExpr": {
+      "macro": "\\DoseLlamaEightGapTwoEmPExpr",
+      "value": "$p = 0.9374$",
+      "numeric": 0.9374,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Llama-3.1-8B-Instruct.rag.hard_negative.n2.gap_em_p_value",
+      "description": "Llama-3.1-8B-Instruct n=2 hard-vs-random EM gap ACL display p-value expression"
+    },
     "DoseLlamaEightGapTwoFone": {
       "macro": "\\DoseLlamaEightGapTwoFone",
       "value": "+0.72",
@@ -4121,6 +4625,14 @@
       "source_file": "results/analysis/dose_response_summary.csv",
       "source_field": "Llama-3.1-8B-Instruct.rag.hard_negative.n2.gap_f1_p_value",
       "description": "Llama-3.1-8B-Instruct n=2 hard-vs-random F1 gap p-value"
+    },
+    "DoseLlamaEightGapTwoFonePExpr": {
+      "macro": "\\DoseLlamaEightGapTwoFonePExpr",
+      "value": "$p = 0.2886$",
+      "numeric": 0.2886,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Llama-3.1-8B-Instruct.rag.hard_negative.n2.gap_f1_p_value",
+      "description": "Llama-3.1-8B-Instruct n=2 hard-vs-random F1 gap ACL display p-value expression"
     },
     "DoseLlamaEightRandTwoEm": {
       "macro": "\\DoseLlamaEightRandTwoEm",
@@ -4218,6 +4730,14 @@
       "source_field": "Llama-3.1-8B-Instruct.rag.random_length_matched.n2.drop_vs_oracle_em_p_value",
       "description": "Llama-3.1-8B-Instruct RandTwo EM drop vs oracle p-value"
     },
+    "DoseLlamaEightRandTwoDropEmPExpr": {
+      "macro": "\\DoseLlamaEightRandTwoDropEmPExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Llama-3.1-8B-Instruct.rag.random_length_matched.n2.drop_vs_oracle_em_p_value",
+      "description": "Llama-3.1-8B-Instruct RandTwo EM drop vs oracle ACL display p-value expression"
+    },
     "DoseLlamaEightRandTwoDropFone": {
       "macro": "\\DoseLlamaEightRandTwoDropFone",
       "value": "+4.67",
@@ -4241,6 +4761,14 @@
       "source_file": "results/analysis/dose_response_summary.csv",
       "source_field": "Llama-3.1-8B-Instruct.rag.random_length_matched.n2.drop_vs_oracle_f1_p_value",
       "description": "Llama-3.1-8B-Instruct RandTwo Token F1 drop vs oracle p-value"
+    },
+    "DoseLlamaEightRandTwoDropFonePExpr": {
+      "macro": "\\DoseLlamaEightRandTwoDropFonePExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Llama-3.1-8B-Instruct.rag.random_length_matched.n2.drop_vs_oracle_f1_p_value",
+      "description": "Llama-3.1-8B-Instruct RandTwo Token F1 drop vs oracle ACL display p-value expression"
     },
     "DoseLlamaEightHardFourEm": {
       "macro": "\\DoseLlamaEightHardFourEm",
@@ -4338,6 +4866,14 @@
       "source_field": "Llama-3.1-8B-Instruct.rag.hard_negative.n4.drop_vs_oracle_em_p_value",
       "description": "Llama-3.1-8B-Instruct HardFour EM drop vs oracle p-value"
     },
+    "DoseLlamaEightHardFourDropEmPExpr": {
+      "macro": "\\DoseLlamaEightHardFourDropEmPExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Llama-3.1-8B-Instruct.rag.hard_negative.n4.drop_vs_oracle_em_p_value",
+      "description": "Llama-3.1-8B-Instruct HardFour EM drop vs oracle ACL display p-value expression"
+    },
     "DoseLlamaEightHardFourDropFone": {
       "macro": "\\DoseLlamaEightHardFourDropFone",
       "value": "+7.77",
@@ -4361,6 +4897,14 @@
       "source_file": "results/analysis/dose_response_summary.csv",
       "source_field": "Llama-3.1-8B-Instruct.rag.hard_negative.n4.drop_vs_oracle_f1_p_value",
       "description": "Llama-3.1-8B-Instruct HardFour Token F1 drop vs oracle p-value"
+    },
+    "DoseLlamaEightHardFourDropFonePExpr": {
+      "macro": "\\DoseLlamaEightHardFourDropFonePExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Llama-3.1-8B-Instruct.rag.hard_negative.n4.drop_vs_oracle_f1_p_value",
+      "description": "Llama-3.1-8B-Instruct HardFour Token F1 drop vs oracle ACL display p-value expression"
     },
     "DoseLlamaEightGapFourEm": {
       "macro": "\\DoseLlamaEightGapFourEm",
@@ -4386,6 +4930,14 @@
       "source_field": "Llama-3.1-8B-Instruct.rag.hard_negative.n4.gap_em_p_value",
       "description": "Llama-3.1-8B-Instruct n=4 hard-vs-random EM gap p-value"
     },
+    "DoseLlamaEightGapFourEmPExpr": {
+      "macro": "\\DoseLlamaEightGapFourEmPExpr",
+      "value": "$p = 0.5062$",
+      "numeric": 0.5062,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Llama-3.1-8B-Instruct.rag.hard_negative.n4.gap_em_p_value",
+      "description": "Llama-3.1-8B-Instruct n=4 hard-vs-random EM gap ACL display p-value expression"
+    },
     "DoseLlamaEightGapFourFone": {
       "macro": "\\DoseLlamaEightGapFourFone",
       "value": "+0.68",
@@ -4409,6 +4961,14 @@
       "source_file": "results/analysis/dose_response_summary.csv",
       "source_field": "Llama-3.1-8B-Instruct.rag.hard_negative.n4.gap_f1_p_value",
       "description": "Llama-3.1-8B-Instruct n=4 hard-vs-random F1 gap p-value"
+    },
+    "DoseLlamaEightGapFourFonePExpr": {
+      "macro": "\\DoseLlamaEightGapFourFonePExpr",
+      "value": "$p = 0.3852$",
+      "numeric": 0.3852,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Llama-3.1-8B-Instruct.rag.hard_negative.n4.gap_f1_p_value",
+      "description": "Llama-3.1-8B-Instruct n=4 hard-vs-random F1 gap ACL display p-value expression"
     },
     "DoseLlamaEightRandFourEm": {
       "macro": "\\DoseLlamaEightRandFourEm",
@@ -4506,6 +5066,14 @@
       "source_field": "Llama-3.1-8B-Instruct.rag.random_length_matched.n4.drop_vs_oracle_em_p_value",
       "description": "Llama-3.1-8B-Instruct RandFour EM drop vs oracle p-value"
     },
+    "DoseLlamaEightRandFourDropEmPExpr": {
+      "macro": "\\DoseLlamaEightRandFourDropEmPExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Llama-3.1-8B-Instruct.rag.random_length_matched.n4.drop_vs_oracle_em_p_value",
+      "description": "Llama-3.1-8B-Instruct RandFour EM drop vs oracle ACL display p-value expression"
+    },
     "DoseLlamaEightRandFourDropFone": {
       "macro": "\\DoseLlamaEightRandFourDropFone",
       "value": "+7.10",
@@ -4529,6 +5097,14 @@
       "source_file": "results/analysis/dose_response_summary.csv",
       "source_field": "Llama-3.1-8B-Instruct.rag.random_length_matched.n4.drop_vs_oracle_f1_p_value",
       "description": "Llama-3.1-8B-Instruct RandFour Token F1 drop vs oracle p-value"
+    },
+    "DoseLlamaEightRandFourDropFonePExpr": {
+      "macro": "\\DoseLlamaEightRandFourDropFonePExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Llama-3.1-8B-Instruct.rag.random_length_matched.n4.drop_vs_oracle_f1_p_value",
+      "description": "Llama-3.1-8B-Instruct RandFour Token F1 drop vs oracle ACL display p-value expression"
     },
     "DoseLlamaEightHardEightEm": {
       "macro": "\\DoseLlamaEightHardEightEm",
@@ -4626,6 +5202,14 @@
       "source_field": "Llama-3.1-8B-Instruct.rag.hard_negative.n8.drop_vs_oracle_em_p_value",
       "description": "Llama-3.1-8B-Instruct HardEight EM drop vs oracle p-value"
     },
+    "DoseLlamaEightHardEightDropEmPExpr": {
+      "macro": "\\DoseLlamaEightHardEightDropEmPExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Llama-3.1-8B-Instruct.rag.hard_negative.n8.drop_vs_oracle_em_p_value",
+      "description": "Llama-3.1-8B-Instruct HardEight EM drop vs oracle ACL display p-value expression"
+    },
     "DoseLlamaEightHardEightDropFone": {
       "macro": "\\DoseLlamaEightHardEightDropFone",
       "value": "+11.86",
@@ -4649,6 +5233,14 @@
       "source_file": "results/analysis/dose_response_summary.csv",
       "source_field": "Llama-3.1-8B-Instruct.rag.hard_negative.n8.drop_vs_oracle_f1_p_value",
       "description": "Llama-3.1-8B-Instruct HardEight Token F1 drop vs oracle p-value"
+    },
+    "DoseLlamaEightHardEightDropFonePExpr": {
+      "macro": "\\DoseLlamaEightHardEightDropFonePExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Llama-3.1-8B-Instruct.rag.hard_negative.n8.drop_vs_oracle_f1_p_value",
+      "description": "Llama-3.1-8B-Instruct HardEight Token F1 drop vs oracle ACL display p-value expression"
     },
     "DoseLlamaEightGapEightEm": {
       "macro": "\\DoseLlamaEightGapEightEm",
@@ -4674,6 +5266,14 @@
       "source_field": "Llama-3.1-8B-Instruct.rag.hard_negative.n8.gap_em_p_value",
       "description": "Llama-3.1-8B-Instruct n=8 hard-vs-random EM gap p-value"
     },
+    "DoseLlamaEightGapEightEmPExpr": {
+      "macro": "\\DoseLlamaEightGapEightEmPExpr",
+      "value": "$p = 0.0196$",
+      "numeric": 0.0196,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Llama-3.1-8B-Instruct.rag.hard_negative.n8.gap_em_p_value",
+      "description": "Llama-3.1-8B-Instruct n=8 hard-vs-random EM gap ACL display p-value expression"
+    },
     "DoseLlamaEightGapEightFone": {
       "macro": "\\DoseLlamaEightGapEightFone",
       "value": "+2.75",
@@ -4697,6 +5297,14 @@
       "source_file": "results/analysis/dose_response_summary.csv",
       "source_field": "Llama-3.1-8B-Instruct.rag.hard_negative.n8.gap_f1_p_value",
       "description": "Llama-3.1-8B-Instruct n=8 hard-vs-random F1 gap p-value"
+    },
+    "DoseLlamaEightGapEightFonePExpr": {
+      "macro": "\\DoseLlamaEightGapEightFonePExpr",
+      "value": "$p = 0.0014$",
+      "numeric": 0.0014,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Llama-3.1-8B-Instruct.rag.hard_negative.n8.gap_f1_p_value",
+      "description": "Llama-3.1-8B-Instruct n=8 hard-vs-random F1 gap ACL display p-value expression"
     },
     "DoseLlamaEightRandEightEm": {
       "macro": "\\DoseLlamaEightRandEightEm",
@@ -4794,6 +5402,14 @@
       "source_field": "Llama-3.1-8B-Instruct.rag.random_length_matched.n8.drop_vs_oracle_em_p_value",
       "description": "Llama-3.1-8B-Instruct RandEight EM drop vs oracle p-value"
     },
+    "DoseLlamaEightRandEightDropEmPExpr": {
+      "macro": "\\DoseLlamaEightRandEightDropEmPExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Llama-3.1-8B-Instruct.rag.random_length_matched.n8.drop_vs_oracle_em_p_value",
+      "description": "Llama-3.1-8B-Instruct RandEight EM drop vs oracle ACL display p-value expression"
+    },
     "DoseLlamaEightRandEightDropFone": {
       "macro": "\\DoseLlamaEightRandEightDropFone",
       "value": "+9.11",
@@ -4817,6 +5433,14 @@
       "source_file": "results/analysis/dose_response_summary.csv",
       "source_field": "Llama-3.1-8B-Instruct.rag.random_length_matched.n8.drop_vs_oracle_f1_p_value",
       "description": "Llama-3.1-8B-Instruct RandEight Token F1 drop vs oracle p-value"
+    },
+    "DoseLlamaEightRandEightDropFonePExpr": {
+      "macro": "\\DoseLlamaEightRandEightDropFonePExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/dose_response_summary.csv",
+      "source_field": "Llama-3.1-8B-Instruct.rag.random_length_matched.n8.drop_vs_oracle_f1_p_value",
+      "description": "Llama-3.1-8B-Instruct RandEight Token F1 drop vs oracle ACL display p-value expression"
     },
     "ExpEmScaleGapEst": {
       "macro": "\\ExpEmScaleGapEst",
@@ -4842,6 +5466,14 @@
       "source_field": "exact_match.scale_gap.p_value",
       "description": "Exploratory n=8 exact_match scale_gap raw p-value"
     },
+    "ExpEmScaleGapRawPExpr": {
+      "macro": "\\ExpEmScaleGapRawPExpr",
+      "value": "$p = 0.0080$",
+      "numeric": 0.008,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.scale_gap.p_value",
+      "description": "Exploratory n=8 exact_match scale_gap raw ACL display p-value expression"
+    },
     "ExpEmScaleGapCoreHolmP": {
       "macro": "\\ExpEmScaleGapCoreHolmP",
       "value": "0.0400",
@@ -4849,6 +5481,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "exact_match.scale_gap.holm_core_gap_p_adj",
       "description": "Exploratory n=8 exact_match scale_gap Core Gap Holm p_adj (m=5)"
+    },
+    "ExpEmScaleGapCoreHolmPExpr": {
+      "macro": "\\ExpEmScaleGapCoreHolmPExpr",
+      "value": "$p_{\\text{adj}} = 0.0400$",
+      "numeric": 0.04,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.scale_gap.holm_core_gap_p_adj",
+      "description": "Exploratory n=8 exact_match scale_gap Core Gap Holm ACL display p_adj expression (m=5)"
     },
     "ExpEmScaleGapCoreSimCi": {
       "macro": "\\ExpEmScaleGapCoreSimCi",
@@ -4865,6 +5505,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "exact_match.scale_gap.holm_full_p_adj",
       "description": "Exploratory n=8 exact_match scale_gap Full Holm p_adj (m=15)"
+    },
+    "ExpEmScaleGapFullHolmPExpr": {
+      "macro": "\\ExpEmScaleGapFullHolmPExpr",
+      "value": "$p_{\\text{adj}} = 0.1040$",
+      "numeric": 0.104,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.scale_gap.holm_full_p_adj",
+      "description": "Exploratory n=8 exact_match scale_gap Full Holm ACL display p_adj expression (m=15)"
     },
     "ExpEmScaleGapFullSimCi": {
       "macro": "\\ExpEmScaleGapFullSimCi",
@@ -4906,6 +5554,14 @@
       "source_field": "exact_match.scale_hard_drop.p_value",
       "description": "Exploratory n=8 exact_match scale_hard_drop raw p-value"
     },
+    "ExpEmScaleHardDropRawPExpr": {
+      "macro": "\\ExpEmScaleHardDropRawPExpr",
+      "value": "$p = 0.1586$",
+      "numeric": 0.1586,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.scale_hard_drop.p_value",
+      "description": "Exploratory n=8 exact_match scale_hard_drop raw ACL display p-value expression"
+    },
     "ExpEmScaleHardDropFullHolmP": {
       "macro": "\\ExpEmScaleHardDropFullHolmP",
       "value": "1.0000",
@@ -4913,6 +5569,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "exact_match.scale_hard_drop.holm_full_p_adj",
       "description": "Exploratory n=8 exact_match scale_hard_drop Full Holm p_adj (m=15)"
+    },
+    "ExpEmScaleHardDropFullHolmPExpr": {
+      "macro": "\\ExpEmScaleHardDropFullHolmPExpr",
+      "value": "$p_{\\text{adj}} = 1.0000$",
+      "numeric": 1.0,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.scale_hard_drop.holm_full_p_adj",
+      "description": "Exploratory n=8 exact_match scale_hard_drop Full Holm ACL display p_adj expression (m=15)"
     },
     "ExpEmScaleHardDropFullSimCi": {
       "macro": "\\ExpEmScaleHardDropFullSimCi",
@@ -4954,6 +5618,14 @@
       "source_field": "exact_match.scale_random_drop.p_value",
       "description": "Exploratory n=8 exact_match scale_random_drop raw p-value"
     },
+    "ExpEmScaleRandDropRawPExpr": {
+      "macro": "\\ExpEmScaleRandDropRawPExpr",
+      "value": "$p = 0.5992$",
+      "numeric": 0.5992,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.scale_random_drop.p_value",
+      "description": "Exploratory n=8 exact_match scale_random_drop raw ACL display p-value expression"
+    },
     "ExpEmScaleRandDropFullHolmP": {
       "macro": "\\ExpEmScaleRandDropFullHolmP",
       "value": "1.0000",
@@ -4961,6 +5633,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "exact_match.scale_random_drop.holm_full_p_adj",
       "description": "Exploratory n=8 exact_match scale_random_drop Full Holm p_adj (m=15)"
+    },
+    "ExpEmScaleRandDropFullHolmPExpr": {
+      "macro": "\\ExpEmScaleRandDropFullHolmPExpr",
+      "value": "$p_{\\text{adj}} = 1.0000$",
+      "numeric": 1.0,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.scale_random_drop.holm_full_p_adj",
+      "description": "Exploratory n=8 exact_match scale_random_drop Full Holm ACL display p_adj expression (m=15)"
     },
     "ExpEmScaleRandDropFullSimCi": {
       "macro": "\\ExpEmScaleRandDropFullSimCi",
@@ -5002,6 +5682,14 @@
       "source_field": "exact_match.family_gap.p_value",
       "description": "Exploratory n=8 exact_match family_gap raw p-value"
     },
+    "ExpEmFamilyGapRawPExpr": {
+      "macro": "\\ExpEmFamilyGapRawPExpr",
+      "value": "$p = 0.4526$",
+      "numeric": 0.4526,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.family_gap.p_value",
+      "description": "Exploratory n=8 exact_match family_gap raw ACL display p-value expression"
+    },
     "ExpEmFamilyGapCoreHolmP": {
       "macro": "\\ExpEmFamilyGapCoreHolmP",
       "value": "1.0000",
@@ -5009,6 +5697,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "exact_match.family_gap.holm_core_gap_p_adj",
       "description": "Exploratory n=8 exact_match family_gap Core Gap Holm p_adj (m=5)"
+    },
+    "ExpEmFamilyGapCoreHolmPExpr": {
+      "macro": "\\ExpEmFamilyGapCoreHolmPExpr",
+      "value": "$p_{\\text{adj}} = 1.0000$",
+      "numeric": 1.0,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.family_gap.holm_core_gap_p_adj",
+      "description": "Exploratory n=8 exact_match family_gap Core Gap Holm ACL display p_adj expression (m=5)"
     },
     "ExpEmFamilyGapCoreSimCi": {
       "macro": "\\ExpEmFamilyGapCoreSimCi",
@@ -5025,6 +5721,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "exact_match.family_gap.holm_full_p_adj",
       "description": "Exploratory n=8 exact_match family_gap Full Holm p_adj (m=15)"
+    },
+    "ExpEmFamilyGapFullHolmPExpr": {
+      "macro": "\\ExpEmFamilyGapFullHolmPExpr",
+      "value": "$p_{\\text{adj}} = 1.0000$",
+      "numeric": 1.0,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.family_gap.holm_full_p_adj",
+      "description": "Exploratory n=8 exact_match family_gap Full Holm ACL display p_adj expression (m=15)"
     },
     "ExpEmFamilyGapFullSimCi": {
       "macro": "\\ExpEmFamilyGapFullSimCi",
@@ -5066,6 +5770,14 @@
       "source_field": "exact_match.family_hard_drop.p_value",
       "description": "Exploratory n=8 exact_match family_hard_drop raw p-value"
     },
+    "ExpEmFamilyHardDropRawPExpr": {
+      "macro": "\\ExpEmFamilyHardDropRawPExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.family_hard_drop.p_value",
+      "description": "Exploratory n=8 exact_match family_hard_drop raw ACL display p-value expression"
+    },
     "ExpEmFamilyHardDropFullHolmP": {
       "macro": "\\ExpEmFamilyHardDropFullHolmP",
       "value": "0.0000",
@@ -5073,6 +5785,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "exact_match.family_hard_drop.holm_full_p_adj",
       "description": "Exploratory n=8 exact_match family_hard_drop Full Holm p_adj (m=15)"
+    },
+    "ExpEmFamilyHardDropFullHolmPExpr": {
+      "macro": "\\ExpEmFamilyHardDropFullHolmPExpr",
+      "value": "$p_{\\text{adj}} < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.family_hard_drop.holm_full_p_adj",
+      "description": "Exploratory n=8 exact_match family_hard_drop Full Holm ACL display p_adj expression (m=15)"
     },
     "ExpEmFamilyHardDropFullSimCi": {
       "macro": "\\ExpEmFamilyHardDropFullSimCi",
@@ -5114,6 +5834,14 @@
       "source_field": "exact_match.family_random_drop.p_value",
       "description": "Exploratory n=8 exact_match family_random_drop raw p-value"
     },
+    "ExpEmFamilyRandDropRawPExpr": {
+      "macro": "\\ExpEmFamilyRandDropRawPExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.family_random_drop.p_value",
+      "description": "Exploratory n=8 exact_match family_random_drop raw ACL display p-value expression"
+    },
     "ExpEmFamilyRandDropFullHolmP": {
       "macro": "\\ExpEmFamilyRandDropFullHolmP",
       "value": "0.0000",
@@ -5121,6 +5849,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "exact_match.family_random_drop.holm_full_p_adj",
       "description": "Exploratory n=8 exact_match family_random_drop Full Holm p_adj (m=15)"
+    },
+    "ExpEmFamilyRandDropFullHolmPExpr": {
+      "macro": "\\ExpEmFamilyRandDropFullHolmPExpr",
+      "value": "$p_{\\text{adj}} < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.family_random_drop.holm_full_p_adj",
+      "description": "Exploratory n=8 exact_match family_random_drop Full Holm ACL display p_adj expression (m=15)"
     },
     "ExpEmFamilyRandDropFullSimCi": {
       "macro": "\\ExpEmFamilyRandDropFullSimCi",
@@ -5162,6 +5898,14 @@
       "source_field": "exact_match.scale_gap_n1.p_value",
       "description": "Exploratory n=1 exact_match scale_gap raw p-value"
     },
+    "ExpDoseEmScaleGapOneRawPExpr": {
+      "macro": "\\ExpDoseEmScaleGapOneRawPExpr",
+      "value": "$p = 0.3456$",
+      "numeric": 0.3456,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.scale_gap_n1.p_value",
+      "description": "Exploratory n=1 exact_match scale_gap raw ACL display p-value expression"
+    },
     "ExpDoseEmScaleHardDropOneEst": {
       "macro": "\\ExpDoseEmScaleHardDropOneEst",
       "value": "+0.73",
@@ -5185,6 +5929,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "exact_match.scale_hard_drop_n1.p_value",
       "description": "Exploratory n=1 exact_match scale_hard_drop raw p-value"
+    },
+    "ExpDoseEmScaleHardDropOneRawPExpr": {
+      "macro": "\\ExpDoseEmScaleHardDropOneRawPExpr",
+      "value": "$p = 0.6276$",
+      "numeric": 0.6276,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.scale_hard_drop_n1.p_value",
+      "description": "Exploratory n=1 exact_match scale_hard_drop raw ACL display p-value expression"
     },
     "ExpDoseEmScaleRandDropOneEst": {
       "macro": "\\ExpDoseEmScaleRandDropOneEst",
@@ -5210,6 +5962,14 @@
       "source_field": "exact_match.scale_random_drop_n1.p_value",
       "description": "Exploratory n=1 exact_match scale_random_drop raw p-value"
     },
+    "ExpDoseEmScaleRandDropOneRawPExpr": {
+      "macro": "\\ExpDoseEmScaleRandDropOneRawPExpr",
+      "value": "$p = 0.8324$",
+      "numeric": 0.8324,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.scale_random_drop_n1.p_value",
+      "description": "Exploratory n=1 exact_match scale_random_drop raw ACL display p-value expression"
+    },
     "ExpDoseEmFamilyGapOneEst": {
       "macro": "\\ExpDoseEmFamilyGapOneEst",
       "value": "+3.07",
@@ -5233,6 +5993,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "exact_match.family_gap_n1.p_value",
       "description": "Exploratory n=1 exact_match family_gap raw p-value"
+    },
+    "ExpDoseEmFamilyGapOneRawPExpr": {
+      "macro": "\\ExpDoseEmFamilyGapOneRawPExpr",
+      "value": "$p = 0.0090$",
+      "numeric": 0.009,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.family_gap_n1.p_value",
+      "description": "Exploratory n=1 exact_match family_gap raw ACL display p-value expression"
     },
     "ExpDoseEmFamilyHardDropOneEst": {
       "macro": "\\ExpDoseEmFamilyHardDropOneEst",
@@ -5258,6 +6026,14 @@
       "source_field": "exact_match.family_hard_drop_n1.p_value",
       "description": "Exploratory n=1 exact_match family_hard_drop raw p-value"
     },
+    "ExpDoseEmFamilyHardDropOneRawPExpr": {
+      "macro": "\\ExpDoseEmFamilyHardDropOneRawPExpr",
+      "value": "$p = 0.6344$",
+      "numeric": 0.6344,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.family_hard_drop_n1.p_value",
+      "description": "Exploratory n=1 exact_match family_hard_drop raw ACL display p-value expression"
+    },
     "ExpDoseEmFamilyRandDropOneEst": {
       "macro": "\\ExpDoseEmFamilyRandDropOneEst",
       "value": "-3.73",
@@ -5281,6 +6057,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "exact_match.family_random_drop_n1.p_value",
       "description": "Exploratory n=1 exact_match family_random_drop raw p-value"
+    },
+    "ExpDoseEmFamilyRandDropOneRawPExpr": {
+      "macro": "\\ExpDoseEmFamilyRandDropOneRawPExpr",
+      "value": "$p = 0.0116$",
+      "numeric": 0.0116,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.family_random_drop_n1.p_value",
+      "description": "Exploratory n=1 exact_match family_random_drop raw ACL display p-value expression"
     },
     "ExpDoseEmScaleGapTwoEst": {
       "macro": "\\ExpDoseEmScaleGapTwoEst",
@@ -5306,6 +6090,14 @@
       "source_field": "exact_match.scale_gap_n2.p_value",
       "description": "Exploratory n=2 exact_match scale_gap raw p-value"
     },
+    "ExpDoseEmScaleGapTwoRawPExpr": {
+      "macro": "\\ExpDoseEmScaleGapTwoRawPExpr",
+      "value": "$p = 0.9958$",
+      "numeric": 0.9958,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.scale_gap_n2.p_value",
+      "description": "Exploratory n=2 exact_match scale_gap raw ACL display p-value expression"
+    },
     "ExpDoseEmScaleHardDropTwoEst": {
       "macro": "\\ExpDoseEmScaleHardDropTwoEst",
       "value": "+0.00",
@@ -5329,6 +6121,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "exact_match.scale_hard_drop_n2.p_value",
       "description": "Exploratory n=2 exact_match scale_hard_drop raw p-value"
+    },
+    "ExpDoseEmScaleHardDropTwoRawPExpr": {
+      "macro": "\\ExpDoseEmScaleHardDropTwoRawPExpr",
+      "value": "$p = 0.9898$",
+      "numeric": 0.9898,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.scale_hard_drop_n2.p_value",
+      "description": "Exploratory n=2 exact_match scale_hard_drop raw ACL display p-value expression"
     },
     "ExpDoseEmScaleRandDropTwoEst": {
       "macro": "\\ExpDoseEmScaleRandDropTwoEst",
@@ -5354,6 +6154,14 @@
       "source_field": "exact_match.scale_random_drop_n2.p_value",
       "description": "Exploratory n=2 exact_match scale_random_drop raw p-value"
     },
+    "ExpDoseEmScaleRandDropTwoRawPExpr": {
+      "macro": "\\ExpDoseEmScaleRandDropTwoRawPExpr",
+      "value": "$p = 0.9976$",
+      "numeric": 0.9976,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.scale_random_drop_n2.p_value",
+      "description": "Exploratory n=2 exact_match scale_random_drop raw ACL display p-value expression"
+    },
     "ExpDoseEmFamilyGapTwoEst": {
       "macro": "\\ExpDoseEmFamilyGapTwoEst",
       "value": "+4.00",
@@ -5377,6 +6185,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "exact_match.family_gap_n2.p_value",
       "description": "Exploratory n=2 exact_match family_gap raw p-value"
+    },
+    "ExpDoseEmFamilyGapTwoRawPExpr": {
+      "macro": "\\ExpDoseEmFamilyGapTwoRawPExpr",
+      "value": "$p = 0.0032$",
+      "numeric": 0.0032,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.family_gap_n2.p_value",
+      "description": "Exploratory n=2 exact_match family_gap raw ACL display p-value expression"
     },
     "ExpDoseEmFamilyHardDropTwoEst": {
       "macro": "\\ExpDoseEmFamilyHardDropTwoEst",
@@ -5402,6 +6218,14 @@
       "source_field": "exact_match.family_hard_drop_n2.p_value",
       "description": "Exploratory n=2 exact_match family_hard_drop raw p-value"
     },
+    "ExpDoseEmFamilyHardDropTwoRawPExpr": {
+      "macro": "\\ExpDoseEmFamilyHardDropTwoRawPExpr",
+      "value": "$p = 0.0948$",
+      "numeric": 0.0948,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.family_hard_drop_n2.p_value",
+      "description": "Exploratory n=2 exact_match family_hard_drop raw ACL display p-value expression"
+    },
     "ExpDoseEmFamilyRandDropTwoEst": {
       "macro": "\\ExpDoseEmFamilyRandDropTwoEst",
       "value": "-7.00",
@@ -5425,6 +6249,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "exact_match.family_random_drop_n2.p_value",
       "description": "Exploratory n=2 exact_match family_random_drop raw p-value"
+    },
+    "ExpDoseEmFamilyRandDropTwoRawPExpr": {
+      "macro": "\\ExpDoseEmFamilyRandDropTwoRawPExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.family_random_drop_n2.p_value",
+      "description": "Exploratory n=2 exact_match family_random_drop raw ACL display p-value expression"
     },
     "ExpDoseEmScaleGapFourEst": {
       "macro": "\\ExpDoseEmScaleGapFourEst",
@@ -5450,6 +6282,14 @@
       "source_field": "exact_match.scale_gap_n4.p_value",
       "description": "Exploratory n=4 exact_match scale_gap raw p-value"
     },
+    "ExpDoseEmScaleGapFourRawPExpr": {
+      "macro": "\\ExpDoseEmScaleGapFourRawPExpr",
+      "value": "$p = 0.0088$",
+      "numeric": 0.0088,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.scale_gap_n4.p_value",
+      "description": "Exploratory n=4 exact_match scale_gap raw ACL display p-value expression"
+    },
     "ExpDoseEmScaleHardDropFourEst": {
       "macro": "\\ExpDoseEmScaleHardDropFourEst",
       "value": "+1.07",
@@ -5473,6 +6313,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "exact_match.scale_hard_drop_n4.p_value",
       "description": "Exploratory n=4 exact_match scale_hard_drop raw p-value"
+    },
+    "ExpDoseEmScaleHardDropFourRawPExpr": {
+      "macro": "\\ExpDoseEmScaleHardDropFourRawPExpr",
+      "value": "$p = 0.5926$",
+      "numeric": 0.5926,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.scale_hard_drop_n4.p_value",
+      "description": "Exploratory n=4 exact_match scale_hard_drop raw ACL display p-value expression"
     },
     "ExpDoseEmScaleRandDropFourEst": {
       "macro": "\\ExpDoseEmScaleRandDropFourEst",
@@ -5498,6 +6346,14 @@
       "source_field": "exact_match.scale_random_drop_n4.p_value",
       "description": "Exploratory n=4 exact_match scale_random_drop raw p-value"
     },
+    "ExpDoseEmScaleRandDropFourRawPExpr": {
+      "macro": "\\ExpDoseEmScaleRandDropFourRawPExpr",
+      "value": "$p = 0.2242$",
+      "numeric": 0.2242,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.scale_random_drop_n4.p_value",
+      "description": "Exploratory n=4 exact_match scale_random_drop raw ACL display p-value expression"
+    },
     "ExpDoseEmFamilyGapFourEst": {
       "macro": "\\ExpDoseEmFamilyGapFourEst",
       "value": "+3.53",
@@ -5521,6 +6377,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "exact_match.family_gap_n4.p_value",
       "description": "Exploratory n=4 exact_match family_gap raw p-value"
+    },
+    "ExpDoseEmFamilyGapFourRawPExpr": {
+      "macro": "\\ExpDoseEmFamilyGapFourRawPExpr",
+      "value": "$p = 0.0144$",
+      "numeric": 0.0144,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.family_gap_n4.p_value",
+      "description": "Exploratory n=4 exact_match family_gap raw ACL display p-value expression"
     },
     "ExpDoseEmFamilyHardDropFourEst": {
       "macro": "\\ExpDoseEmFamilyHardDropFourEst",
@@ -5546,6 +6410,14 @@
       "source_field": "exact_match.family_hard_drop_n4.p_value",
       "description": "Exploratory n=4 exact_match family_hard_drop raw p-value"
     },
+    "ExpDoseEmFamilyHardDropFourRawPExpr": {
+      "macro": "\\ExpDoseEmFamilyHardDropFourRawPExpr",
+      "value": "$p = 0.0038$",
+      "numeric": 0.0038,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.family_hard_drop_n4.p_value",
+      "description": "Exploratory n=4 exact_match family_hard_drop raw ACL display p-value expression"
+    },
     "ExpDoseEmFamilyRandDropFourEst": {
       "macro": "\\ExpDoseEmFamilyRandDropFourEst",
       "value": "-9.40",
@@ -5569,6 +6441,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "exact_match.family_random_drop_n4.p_value",
       "description": "Exploratory n=4 exact_match family_random_drop raw p-value"
+    },
+    "ExpDoseEmFamilyRandDropFourRawPExpr": {
+      "macro": "\\ExpDoseEmFamilyRandDropFourRawPExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.family_random_drop_n4.p_value",
+      "description": "Exploratory n=4 exact_match family_random_drop raw ACL display p-value expression"
     },
     "ExpFoneScaleGapEst": {
       "macro": "\\ExpFoneScaleGapEst",
@@ -5594,6 +6474,14 @@
       "source_field": "token_f1.scale_gap.p_value",
       "description": "Exploratory n=8 token_f1 scale_gap raw p-value"
     },
+    "ExpFoneScaleGapRawPExpr": {
+      "macro": "\\ExpFoneScaleGapRawPExpr",
+      "value": "$p = 0.0022$",
+      "numeric": 0.0022,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.scale_gap.p_value",
+      "description": "Exploratory n=8 token_f1 scale_gap raw ACL display p-value expression"
+    },
     "ExpFoneScaleGapCoreHolmP": {
       "macro": "\\ExpFoneScaleGapCoreHolmP",
       "value": "0.0110",
@@ -5601,6 +6489,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "token_f1.scale_gap.holm_core_gap_p_adj",
       "description": "Exploratory n=8 token_f1 scale_gap Core Gap Holm p_adj (m=5)"
+    },
+    "ExpFoneScaleGapCoreHolmPExpr": {
+      "macro": "\\ExpFoneScaleGapCoreHolmPExpr",
+      "value": "$p_{\\text{adj}} = 0.0110$",
+      "numeric": 0.011,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.scale_gap.holm_core_gap_p_adj",
+      "description": "Exploratory n=8 token_f1 scale_gap Core Gap Holm ACL display p_adj expression (m=5)"
     },
     "ExpFoneScaleGapCoreSimCi": {
       "macro": "\\ExpFoneScaleGapCoreSimCi",
@@ -5617,6 +6513,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "token_f1.scale_gap.holm_full_p_adj",
       "description": "Exploratory n=8 token_f1 scale_gap Full Holm p_adj (m=15)"
+    },
+    "ExpFoneScaleGapFullHolmPExpr": {
+      "macro": "\\ExpFoneScaleGapFullHolmPExpr",
+      "value": "$p_{\\text{adj}} = 0.0286$",
+      "numeric": 0.0286,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.scale_gap.holm_full_p_adj",
+      "description": "Exploratory n=8 token_f1 scale_gap Full Holm ACL display p_adj expression (m=15)"
     },
     "ExpFoneScaleGapFullSimCi": {
       "macro": "\\ExpFoneScaleGapFullSimCi",
@@ -5658,6 +6562,14 @@
       "source_field": "token_f1.scale_hard_drop.p_value",
       "description": "Exploratory n=8 token_f1 scale_hard_drop raw p-value"
     },
+    "ExpFoneScaleHardDropRawPExpr": {
+      "macro": "\\ExpFoneScaleHardDropRawPExpr",
+      "value": "$p = 0.0148$",
+      "numeric": 0.0148,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.scale_hard_drop.p_value",
+      "description": "Exploratory n=8 token_f1 scale_hard_drop raw ACL display p-value expression"
+    },
     "ExpFoneScaleHardDropFullHolmP": {
       "macro": "\\ExpFoneScaleHardDropFullHolmP",
       "value": "0.1776",
@@ -5665,6 +6577,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "token_f1.scale_hard_drop.holm_full_p_adj",
       "description": "Exploratory n=8 token_f1 scale_hard_drop Full Holm p_adj (m=15)"
+    },
+    "ExpFoneScaleHardDropFullHolmPExpr": {
+      "macro": "\\ExpFoneScaleHardDropFullHolmPExpr",
+      "value": "$p_{\\text{adj}} = 0.1776$",
+      "numeric": 0.1776,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.scale_hard_drop.holm_full_p_adj",
+      "description": "Exploratory n=8 token_f1 scale_hard_drop Full Holm ACL display p_adj expression (m=15)"
     },
     "ExpFoneScaleHardDropFullSimCi": {
       "macro": "\\ExpFoneScaleHardDropFullSimCi",
@@ -5706,6 +6626,14 @@
       "source_field": "token_f1.scale_random_drop.p_value",
       "description": "Exploratory n=8 token_f1 scale_random_drop raw p-value"
     },
+    "ExpFoneScaleRandDropRawPExpr": {
+      "macro": "\\ExpFoneScaleRandDropRawPExpr",
+      "value": "$p = 0.8958$",
+      "numeric": 0.8958,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.scale_random_drop.p_value",
+      "description": "Exploratory n=8 token_f1 scale_random_drop raw ACL display p-value expression"
+    },
     "ExpFoneScaleRandDropFullHolmP": {
       "macro": "\\ExpFoneScaleRandDropFullHolmP",
       "value": "1.0000",
@@ -5713,6 +6641,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "token_f1.scale_random_drop.holm_full_p_adj",
       "description": "Exploratory n=8 token_f1 scale_random_drop Full Holm p_adj (m=15)"
+    },
+    "ExpFoneScaleRandDropFullHolmPExpr": {
+      "macro": "\\ExpFoneScaleRandDropFullHolmPExpr",
+      "value": "$p_{\\text{adj}} = 1.0000$",
+      "numeric": 1.0,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.scale_random_drop.holm_full_p_adj",
+      "description": "Exploratory n=8 token_f1 scale_random_drop Full Holm ACL display p_adj expression (m=15)"
     },
     "ExpFoneScaleRandDropFullSimCi": {
       "macro": "\\ExpFoneScaleRandDropFullSimCi",
@@ -5754,6 +6690,14 @@
       "source_field": "token_f1.family_gap.p_value",
       "description": "Exploratory n=8 token_f1 family_gap raw p-value"
     },
+    "ExpFoneFamilyGapRawPExpr": {
+      "macro": "\\ExpFoneFamilyGapRawPExpr",
+      "value": "$p = 0.8302$",
+      "numeric": 0.8302,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.family_gap.p_value",
+      "description": "Exploratory n=8 token_f1 family_gap raw ACL display p-value expression"
+    },
     "ExpFoneFamilyGapCoreHolmP": {
       "macro": "\\ExpFoneFamilyGapCoreHolmP",
       "value": "0.8634",
@@ -5761,6 +6705,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "token_f1.family_gap.holm_core_gap_p_adj",
       "description": "Exploratory n=8 token_f1 family_gap Core Gap Holm p_adj (m=5)"
+    },
+    "ExpFoneFamilyGapCoreHolmPExpr": {
+      "macro": "\\ExpFoneFamilyGapCoreHolmPExpr",
+      "value": "$p_{\\text{adj}} = 0.8634$",
+      "numeric": 0.8634,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.family_gap.holm_core_gap_p_adj",
+      "description": "Exploratory n=8 token_f1 family_gap Core Gap Holm ACL display p_adj expression (m=5)"
     },
     "ExpFoneFamilyGapCoreSimCi": {
       "macro": "\\ExpFoneFamilyGapCoreSimCi",
@@ -5777,6 +6729,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "token_f1.family_gap.holm_full_p_adj",
       "description": "Exploratory n=8 token_f1 family_gap Full Holm p_adj (m=15)"
+    },
+    "ExpFoneFamilyGapFullHolmPExpr": {
+      "macro": "\\ExpFoneFamilyGapFullHolmPExpr",
+      "value": "$p_{\\text{adj}} = 1.0000$",
+      "numeric": 1.0,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.family_gap.holm_full_p_adj",
+      "description": "Exploratory n=8 token_f1 family_gap Full Holm ACL display p_adj expression (m=15)"
     },
     "ExpFoneFamilyGapFullSimCi": {
       "macro": "\\ExpFoneFamilyGapFullSimCi",
@@ -5818,6 +6778,14 @@
       "source_field": "token_f1.family_hard_drop.p_value",
       "description": "Exploratory n=8 token_f1 family_hard_drop raw p-value"
     },
+    "ExpFoneFamilyHardDropRawPExpr": {
+      "macro": "\\ExpFoneFamilyHardDropRawPExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.family_hard_drop.p_value",
+      "description": "Exploratory n=8 token_f1 family_hard_drop raw ACL display p-value expression"
+    },
     "ExpFoneFamilyHardDropFullHolmP": {
       "macro": "\\ExpFoneFamilyHardDropFullHolmP",
       "value": "0.0000",
@@ -5825,6 +6793,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "token_f1.family_hard_drop.holm_full_p_adj",
       "description": "Exploratory n=8 token_f1 family_hard_drop Full Holm p_adj (m=15)"
+    },
+    "ExpFoneFamilyHardDropFullHolmPExpr": {
+      "macro": "\\ExpFoneFamilyHardDropFullHolmPExpr",
+      "value": "$p_{\\text{adj}} < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.family_hard_drop.holm_full_p_adj",
+      "description": "Exploratory n=8 token_f1 family_hard_drop Full Holm ACL display p_adj expression (m=15)"
     },
     "ExpFoneFamilyHardDropFullSimCi": {
       "macro": "\\ExpFoneFamilyHardDropFullSimCi",
@@ -5866,6 +6842,14 @@
       "source_field": "token_f1.family_random_drop.p_value",
       "description": "Exploratory n=8 token_f1 family_random_drop raw p-value"
     },
+    "ExpFoneFamilyRandDropRawPExpr": {
+      "macro": "\\ExpFoneFamilyRandDropRawPExpr",
+      "value": "$p < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.family_random_drop.p_value",
+      "description": "Exploratory n=8 token_f1 family_random_drop raw ACL display p-value expression"
+    },
     "ExpFoneFamilyRandDropFullHolmP": {
       "macro": "\\ExpFoneFamilyRandDropFullHolmP",
       "value": "0.0000",
@@ -5873,6 +6857,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "token_f1.family_random_drop.holm_full_p_adj",
       "description": "Exploratory n=8 token_f1 family_random_drop Full Holm p_adj (m=15)"
+    },
+    "ExpFoneFamilyRandDropFullHolmPExpr": {
+      "macro": "\\ExpFoneFamilyRandDropFullHolmPExpr",
+      "value": "$p_{\\text{adj}} < 0.0001$",
+      "numeric": 0.0,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.family_random_drop.holm_full_p_adj",
+      "description": "Exploratory n=8 token_f1 family_random_drop Full Holm ACL display p_adj expression (m=15)"
     },
     "ExpFoneFamilyRandDropFullSimCi": {
       "macro": "\\ExpFoneFamilyRandDropFullSimCi",
@@ -5914,6 +6906,14 @@
       "source_field": "token_f1.scale_gap_n1.p_value",
       "description": "Exploratory n=1 token_f1 scale_gap raw p-value"
     },
+    "ExpDoseFoneScaleGapOneRawPExpr": {
+      "macro": "\\ExpDoseFoneScaleGapOneRawPExpr",
+      "value": "$p = 0.5060$",
+      "numeric": 0.506,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.scale_gap_n1.p_value",
+      "description": "Exploratory n=1 token_f1 scale_gap raw ACL display p-value expression"
+    },
     "ExpDoseFoneScaleHardDropOneEst": {
       "macro": "\\ExpDoseFoneScaleHardDropOneEst",
       "value": "+0.08",
@@ -5937,6 +6937,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "token_f1.scale_hard_drop_n1.p_value",
       "description": "Exploratory n=1 token_f1 scale_hard_drop raw p-value"
+    },
+    "ExpDoseFoneScaleHardDropOneRawPExpr": {
+      "macro": "\\ExpDoseFoneScaleHardDropOneRawPExpr",
+      "value": "$p = 0.9428$",
+      "numeric": 0.9428,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.scale_hard_drop_n1.p_value",
+      "description": "Exploratory n=1 token_f1 scale_hard_drop raw ACL display p-value expression"
     },
     "ExpDoseFoneScaleRandDropOneEst": {
       "macro": "\\ExpDoseFoneScaleRandDropOneEst",
@@ -5962,6 +6970,14 @@
       "source_field": "token_f1.scale_random_drop_n1.p_value",
       "description": "Exploratory n=1 token_f1 scale_random_drop raw p-value"
     },
+    "ExpDoseFoneScaleRandDropOneRawPExpr": {
+      "macro": "\\ExpDoseFoneScaleRandDropOneRawPExpr",
+      "value": "$p = 0.6546$",
+      "numeric": 0.6546,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.scale_random_drop_n1.p_value",
+      "description": "Exploratory n=1 token_f1 scale_random_drop raw ACL display p-value expression"
+    },
     "ExpDoseFoneFamilyGapOneEst": {
       "macro": "\\ExpDoseFoneFamilyGapOneEst",
       "value": "+1.50",
@@ -5985,6 +7001,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "token_f1.family_gap_n1.p_value",
       "description": "Exploratory n=1 token_f1 family_gap raw p-value"
+    },
+    "ExpDoseFoneFamilyGapOneRawPExpr": {
+      "macro": "\\ExpDoseFoneFamilyGapOneRawPExpr",
+      "value": "$p = 0.0678$",
+      "numeric": 0.0678,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.family_gap_n1.p_value",
+      "description": "Exploratory n=1 token_f1 family_gap raw ACL display p-value expression"
     },
     "ExpDoseFoneFamilyHardDropOneEst": {
       "macro": "\\ExpDoseFoneFamilyHardDropOneEst",
@@ -6010,6 +7034,14 @@
       "source_field": "token_f1.family_hard_drop_n1.p_value",
       "description": "Exploratory n=1 token_f1 family_hard_drop raw p-value"
     },
+    "ExpDoseFoneFamilyHardDropOneRawPExpr": {
+      "macro": "\\ExpDoseFoneFamilyHardDropOneRawPExpr",
+      "value": "$p = 0.9298$",
+      "numeric": 0.9298,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.family_hard_drop_n1.p_value",
+      "description": "Exploratory n=1 token_f1 family_hard_drop raw ACL display p-value expression"
+    },
     "ExpDoseFoneFamilyRandDropOneEst": {
       "macro": "\\ExpDoseFoneFamilyRandDropOneEst",
       "value": "-1.60",
@@ -6033,6 +7065,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "token_f1.family_random_drop_n1.p_value",
       "description": "Exploratory n=1 token_f1 family_random_drop raw p-value"
+    },
+    "ExpDoseFoneFamilyRandDropOneRawPExpr": {
+      "macro": "\\ExpDoseFoneFamilyRandDropOneRawPExpr",
+      "value": "$p = 0.0964$",
+      "numeric": 0.0964,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.family_random_drop_n1.p_value",
+      "description": "Exploratory n=1 token_f1 family_random_drop raw ACL display p-value expression"
     },
     "ExpDoseFoneScaleGapTwoEst": {
       "macro": "\\ExpDoseFoneScaleGapTwoEst",
@@ -6058,6 +7098,14 @@
       "source_field": "token_f1.scale_gap_n2.p_value",
       "description": "Exploratory n=2 token_f1 scale_gap raw p-value"
     },
+    "ExpDoseFoneScaleGapTwoRawPExpr": {
+      "macro": "\\ExpDoseFoneScaleGapTwoRawPExpr",
+      "value": "$p = 0.5232$",
+      "numeric": 0.5232,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.scale_gap_n2.p_value",
+      "description": "Exploratory n=2 token_f1 scale_gap raw ACL display p-value expression"
+    },
     "ExpDoseFoneScaleHardDropTwoEst": {
       "macro": "\\ExpDoseFoneScaleHardDropTwoEst",
       "value": "+0.17",
@@ -6081,6 +7129,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "token_f1.scale_hard_drop_n2.p_value",
       "description": "Exploratory n=2 token_f1 scale_hard_drop raw p-value"
+    },
+    "ExpDoseFoneScaleHardDropTwoRawPExpr": {
+      "macro": "\\ExpDoseFoneScaleHardDropTwoRawPExpr",
+      "value": "$p = 0.8900$",
+      "numeric": 0.89,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.scale_hard_drop_n2.p_value",
+      "description": "Exploratory n=2 token_f1 scale_hard_drop raw ACL display p-value expression"
     },
     "ExpDoseFoneScaleRandDropTwoEst": {
       "macro": "\\ExpDoseFoneScaleRandDropTwoEst",
@@ -6106,6 +7162,14 @@
       "source_field": "token_f1.scale_random_drop_n2.p_value",
       "description": "Exploratory n=2 token_f1 scale_random_drop raw p-value"
     },
+    "ExpDoseFoneScaleRandDropTwoRawPExpr": {
+      "macro": "\\ExpDoseFoneScaleRandDropTwoRawPExpr",
+      "value": "$p = 0.7502$",
+      "numeric": 0.7502,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.scale_random_drop_n2.p_value",
+      "description": "Exploratory n=2 token_f1 scale_random_drop raw ACL display p-value expression"
+    },
     "ExpDoseFoneFamilyGapTwoEst": {
       "macro": "\\ExpDoseFoneFamilyGapTwoEst",
       "value": "+1.86",
@@ -6129,6 +7193,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "token_f1.family_gap_n2.p_value",
       "description": "Exploratory n=2 token_f1 family_gap raw p-value"
+    },
+    "ExpDoseFoneFamilyGapTwoRawPExpr": {
+      "macro": "\\ExpDoseFoneFamilyGapTwoRawPExpr",
+      "value": "$p = 0.0422$",
+      "numeric": 0.0422,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.family_gap_n2.p_value",
+      "description": "Exploratory n=2 token_f1 family_gap raw ACL display p-value expression"
     },
     "ExpDoseFoneFamilyHardDropTwoEst": {
       "macro": "\\ExpDoseFoneFamilyHardDropTwoEst",
@@ -6154,6 +7226,14 @@
       "source_field": "token_f1.family_hard_drop_n2.p_value",
       "description": "Exploratory n=2 token_f1 family_hard_drop raw p-value"
     },
+    "ExpDoseFoneFamilyHardDropTwoRawPExpr": {
+      "macro": "\\ExpDoseFoneFamilyHardDropTwoRawPExpr",
+      "value": "$p = 0.1402$",
+      "numeric": 0.1402,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.family_hard_drop_n2.p_value",
+      "description": "Exploratory n=2 token_f1 family_hard_drop raw ACL display p-value expression"
+    },
     "ExpDoseFoneFamilyRandDropTwoEst": {
       "macro": "\\ExpDoseFoneFamilyRandDropTwoEst",
       "value": "-3.77",
@@ -6177,6 +7257,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "token_f1.family_random_drop_n2.p_value",
       "description": "Exploratory n=2 token_f1 family_random_drop raw p-value"
+    },
+    "ExpDoseFoneFamilyRandDropTwoRawPExpr": {
+      "macro": "\\ExpDoseFoneFamilyRandDropTwoRawPExpr",
+      "value": "$p = 0.0032$",
+      "numeric": 0.0032,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.family_random_drop_n2.p_value",
+      "description": "Exploratory n=2 token_f1 family_random_drop raw ACL display p-value expression"
     },
     "ExpDoseFoneScaleGapFourEst": {
       "macro": "\\ExpDoseFoneScaleGapFourEst",
@@ -6202,6 +7290,14 @@
       "source_field": "token_f1.scale_gap_n4.p_value",
       "description": "Exploratory n=4 token_f1 scale_gap raw p-value"
     },
+    "ExpDoseFoneScaleGapFourRawPExpr": {
+      "macro": "\\ExpDoseFoneScaleGapFourRawPExpr",
+      "value": "$p = 0.0018$",
+      "numeric": 0.0018,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.scale_gap_n4.p_value",
+      "description": "Exploratory n=4 token_f1 scale_gap raw ACL display p-value expression"
+    },
     "ExpDoseFoneScaleHardDropFourEst": {
       "macro": "\\ExpDoseFoneScaleHardDropFourEst",
       "value": "+1.73",
@@ -6225,6 +7321,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "token_f1.scale_hard_drop_n4.p_value",
       "description": "Exploratory n=4 token_f1 scale_hard_drop raw p-value"
+    },
+    "ExpDoseFoneScaleHardDropFourRawPExpr": {
+      "macro": "\\ExpDoseFoneScaleHardDropFourRawPExpr",
+      "value": "$p = 0.2394$",
+      "numeric": 0.2394,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.scale_hard_drop_n4.p_value",
+      "description": "Exploratory n=4 token_f1 scale_hard_drop raw ACL display p-value expression"
     },
     "ExpDoseFoneScaleRandDropFourEst": {
       "macro": "\\ExpDoseFoneScaleRandDropFourEst",
@@ -6250,6 +7354,14 @@
       "source_field": "token_f1.scale_random_drop_n4.p_value",
       "description": "Exploratory n=4 token_f1 scale_random_drop raw p-value"
     },
+    "ExpDoseFoneScaleRandDropFourRawPExpr": {
+      "macro": "\\ExpDoseFoneScaleRandDropFourRawPExpr",
+      "value": "$p = 0.4048$",
+      "numeric": 0.4048,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.scale_random_drop_n4.p_value",
+      "description": "Exploratory n=4 token_f1 scale_random_drop raw ACL display p-value expression"
+    },
     "ExpDoseFoneFamilyGapFourEst": {
       "macro": "\\ExpDoseFoneFamilyGapFourEst",
       "value": "+1.54",
@@ -6273,6 +7385,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "token_f1.family_gap_n4.p_value",
       "description": "Exploratory n=4 token_f1 family_gap raw p-value"
+    },
+    "ExpDoseFoneFamilyGapFourRawPExpr": {
+      "macro": "\\ExpDoseFoneFamilyGapFourRawPExpr",
+      "value": "$p = 0.1018$",
+      "numeric": 0.1018,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.family_gap_n4.p_value",
+      "description": "Exploratory n=4 token_f1 family_gap raw ACL display p-value expression"
     },
     "ExpDoseFoneFamilyHardDropFourEst": {
       "macro": "\\ExpDoseFoneFamilyHardDropFourEst",
@@ -6298,6 +7418,14 @@
       "source_field": "token_f1.family_hard_drop_n4.p_value",
       "description": "Exploratory n=4 token_f1 family_hard_drop raw p-value"
     },
+    "ExpDoseFoneFamilyHardDropFourRawPExpr": {
+      "macro": "\\ExpDoseFoneFamilyHardDropFourRawPExpr",
+      "value": "$p = 0.0064$",
+      "numeric": 0.0064,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.family_hard_drop_n4.p_value",
+      "description": "Exploratory n=4 token_f1 family_hard_drop raw ACL display p-value expression"
+    },
     "ExpDoseFoneFamilyRandDropFourEst": {
       "macro": "\\ExpDoseFoneFamilyRandDropFourEst",
       "value": "-5.47",
@@ -6321,6 +7449,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "token_f1.family_random_drop_n4.p_value",
       "description": "Exploratory n=4 token_f1 family_random_drop raw p-value"
+    },
+    "ExpDoseFoneFamilyRandDropFourRawPExpr": {
+      "macro": "\\ExpDoseFoneFamilyRandDropFourRawPExpr",
+      "value": "$p = 0.0004$",
+      "numeric": 0.0004,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.family_random_drop_n4.p_value",
+      "description": "Exploratory n=4 token_f1 family_random_drop raw ACL display p-value expression"
     },
     "StratQwenEightCorrectN": {
       "macro": "\\StratQwenEightCorrectN",
@@ -6650,6 +7786,14 @@
       "source_field": "exact_match.Qwen3-8B_stratified_gap.p_value",
       "description": "Qwen3-8B between-stratum stratified_gap raw p (exact_match)"
     },
+    "StratQwenEightDeltaGapEmRawPExpr": {
+      "macro": "\\StratQwenEightDeltaGapEmRawPExpr",
+      "value": "$p = 0.1448$",
+      "numeric": 0.1448,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.Qwen3-8B_stratified_gap.p_value",
+      "description": "Qwen3-8B between-stratum stratified_gap raw ACL display p expression (exact_match)"
+    },
     "StratQwenEightDeltaGapEmCoreHolmP": {
       "macro": "\\StratQwenEightDeltaGapEmCoreHolmP",
       "value": "0.5792",
@@ -6658,6 +7802,14 @@
       "source_field": "exact_match.Qwen3-8B_stratified_gap.holm_core_gap_p_adj",
       "description": "Qwen3-8B between-stratum stratified_gap Core Holm p_adj (exact_match)"
     },
+    "StratQwenEightDeltaGapEmCoreHolmPExpr": {
+      "macro": "\\StratQwenEightDeltaGapEmCoreHolmPExpr",
+      "value": "$p_{\\text{adj}} = 0.5792$",
+      "numeric": 0.5792,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.Qwen3-8B_stratified_gap.holm_core_gap_p_adj",
+      "description": "Qwen3-8B between-stratum stratified_gap Core Holm ACL display p_adj expression (exact_match)"
+    },
     "StratQwenEightDeltaGapEmFullHolmP": {
       "macro": "\\StratQwenEightDeltaGapEmFullHolmP",
       "value": "1.0000",
@@ -6665,6 +7817,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "exact_match.Qwen3-8B_stratified_gap.holm_full_p_adj",
       "description": "Qwen3-8B between-stratum stratified_gap Full Holm p_adj (exact_match)"
+    },
+    "StratQwenEightDeltaGapEmFullHolmPExpr": {
+      "macro": "\\StratQwenEightDeltaGapEmFullHolmPExpr",
+      "value": "$p_{\\text{adj}} = 1.0000$",
+      "numeric": 1.0,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.Qwen3-8B_stratified_gap.holm_full_p_adj",
+      "description": "Qwen3-8B between-stratum stratified_gap Full Holm ACL display p_adj expression (exact_match)"
     },
     "StratQwenEightDeltaGapEmFullSimCi": {
       "macro": "\\StratQwenEightDeltaGapEmFullSimCi",
@@ -6698,6 +7858,14 @@
       "source_field": "exact_match.Qwen3-8B_stratified_hard_drop.p_value",
       "description": "Qwen3-8B between-stratum stratified_hard_drop raw p (exact_match)"
     },
+    "StratQwenEightDeltaHardDropEmRawPExpr": {
+      "macro": "\\StratQwenEightDeltaHardDropEmRawPExpr",
+      "value": "$p = 0.4916$",
+      "numeric": 0.4916,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.Qwen3-8B_stratified_hard_drop.p_value",
+      "description": "Qwen3-8B between-stratum stratified_hard_drop raw ACL display p expression (exact_match)"
+    },
     "StratQwenEightDeltaHardDropEmFullHolmP": {
       "macro": "\\StratQwenEightDeltaHardDropEmFullHolmP",
       "value": "1.0000",
@@ -6705,6 +7873,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "exact_match.Qwen3-8B_stratified_hard_drop.holm_full_p_adj",
       "description": "Qwen3-8B between-stratum stratified_hard_drop Full Holm p_adj (exact_match)"
+    },
+    "StratQwenEightDeltaHardDropEmFullHolmPExpr": {
+      "macro": "\\StratQwenEightDeltaHardDropEmFullHolmPExpr",
+      "value": "$p_{\\text{adj}} = 1.0000$",
+      "numeric": 1.0,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.Qwen3-8B_stratified_hard_drop.holm_full_p_adj",
+      "description": "Qwen3-8B between-stratum stratified_hard_drop Full Holm ACL display p_adj expression (exact_match)"
     },
     "StratQwenEightDeltaHardDropEmFullSimCi": {
       "macro": "\\StratQwenEightDeltaHardDropEmFullSimCi",
@@ -6738,6 +7914,14 @@
       "source_field": "exact_match.Qwen3-8B_stratified_random_drop.p_value",
       "description": "Qwen3-8B between-stratum stratified_random_drop raw p (exact_match)"
     },
+    "StratQwenEightDeltaRandDropEmRawPExpr": {
+      "macro": "\\StratQwenEightDeltaRandDropEmRawPExpr",
+      "value": "$p = 0.4238$",
+      "numeric": 0.4238,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.Qwen3-8B_stratified_random_drop.p_value",
+      "description": "Qwen3-8B between-stratum stratified_random_drop raw ACL display p expression (exact_match)"
+    },
     "StratQwenEightDeltaRandDropEmFullHolmP": {
       "macro": "\\StratQwenEightDeltaRandDropEmFullHolmP",
       "value": "1.0000",
@@ -6745,6 +7929,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "exact_match.Qwen3-8B_stratified_random_drop.holm_full_p_adj",
       "description": "Qwen3-8B between-stratum stratified_random_drop Full Holm p_adj (exact_match)"
+    },
+    "StratQwenEightDeltaRandDropEmFullHolmPExpr": {
+      "macro": "\\StratQwenEightDeltaRandDropEmFullHolmPExpr",
+      "value": "$p_{\\text{adj}} = 1.0000$",
+      "numeric": 1.0,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.Qwen3-8B_stratified_random_drop.holm_full_p_adj",
+      "description": "Qwen3-8B between-stratum stratified_random_drop Full Holm ACL display p_adj expression (exact_match)"
     },
     "StratQwenEightDeltaRandDropEmFullSimCi": {
       "macro": "\\StratQwenEightDeltaRandDropEmFullSimCi",
@@ -6778,6 +7970,14 @@
       "source_field": "token_f1.Qwen3-8B_stratified_gap.p_value",
       "description": "Qwen3-8B between-stratum stratified_gap raw p (token_f1)"
     },
+    "StratQwenEightDeltaGapFoneRawPExpr": {
+      "macro": "\\StratQwenEightDeltaGapFoneRawPExpr",
+      "value": "$p = 0.1456$",
+      "numeric": 0.1456,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.Qwen3-8B_stratified_gap.p_value",
+      "description": "Qwen3-8B between-stratum stratified_gap raw ACL display p expression (token_f1)"
+    },
     "StratQwenEightDeltaGapFoneCoreHolmP": {
       "macro": "\\StratQwenEightDeltaGapFoneCoreHolmP",
       "value": "0.5824",
@@ -6786,6 +7986,14 @@
       "source_field": "token_f1.Qwen3-8B_stratified_gap.holm_core_gap_p_adj",
       "description": "Qwen3-8B between-stratum stratified_gap Core Holm p_adj (token_f1)"
     },
+    "StratQwenEightDeltaGapFoneCoreHolmPExpr": {
+      "macro": "\\StratQwenEightDeltaGapFoneCoreHolmPExpr",
+      "value": "$p_{\\text{adj}} = 0.5824$",
+      "numeric": 0.5824,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.Qwen3-8B_stratified_gap.holm_core_gap_p_adj",
+      "description": "Qwen3-8B between-stratum stratified_gap Core Holm ACL display p_adj expression (token_f1)"
+    },
     "StratQwenEightDeltaGapFoneFullHolmP": {
       "macro": "\\StratQwenEightDeltaGapFoneFullHolmP",
       "value": "1.0000",
@@ -6793,6 +8001,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "token_f1.Qwen3-8B_stratified_gap.holm_full_p_adj",
       "description": "Qwen3-8B between-stratum stratified_gap Full Holm p_adj (token_f1)"
+    },
+    "StratQwenEightDeltaGapFoneFullHolmPExpr": {
+      "macro": "\\StratQwenEightDeltaGapFoneFullHolmPExpr",
+      "value": "$p_{\\text{adj}} = 1.0000$",
+      "numeric": 1.0,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.Qwen3-8B_stratified_gap.holm_full_p_adj",
+      "description": "Qwen3-8B between-stratum stratified_gap Full Holm ACL display p_adj expression (token_f1)"
     },
     "StratQwenEightDeltaGapFoneFullSimCi": {
       "macro": "\\StratQwenEightDeltaGapFoneFullSimCi",
@@ -6826,6 +8042,14 @@
       "source_field": "token_f1.Qwen3-8B_stratified_hard_drop.p_value",
       "description": "Qwen3-8B between-stratum stratified_hard_drop raw p (token_f1)"
     },
+    "StratQwenEightDeltaHardDropFoneRawPExpr": {
+      "macro": "\\StratQwenEightDeltaHardDropFoneRawPExpr",
+      "value": "$p = 0.6218$",
+      "numeric": 0.6218,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.Qwen3-8B_stratified_hard_drop.p_value",
+      "description": "Qwen3-8B between-stratum stratified_hard_drop raw ACL display p expression (token_f1)"
+    },
     "StratQwenEightDeltaHardDropFoneFullHolmP": {
       "macro": "\\StratQwenEightDeltaHardDropFoneFullHolmP",
       "value": "1.0000",
@@ -6833,6 +8057,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "token_f1.Qwen3-8B_stratified_hard_drop.holm_full_p_adj",
       "description": "Qwen3-8B between-stratum stratified_hard_drop Full Holm p_adj (token_f1)"
+    },
+    "StratQwenEightDeltaHardDropFoneFullHolmPExpr": {
+      "macro": "\\StratQwenEightDeltaHardDropFoneFullHolmPExpr",
+      "value": "$p_{\\text{adj}} = 1.0000$",
+      "numeric": 1.0,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.Qwen3-8B_stratified_hard_drop.holm_full_p_adj",
+      "description": "Qwen3-8B between-stratum stratified_hard_drop Full Holm ACL display p_adj expression (token_f1)"
     },
     "StratQwenEightDeltaHardDropFoneFullSimCi": {
       "macro": "\\StratQwenEightDeltaHardDropFoneFullSimCi",
@@ -6866,6 +8098,14 @@
       "source_field": "token_f1.Qwen3-8B_stratified_random_drop.p_value",
       "description": "Qwen3-8B between-stratum stratified_random_drop raw p (token_f1)"
     },
+    "StratQwenEightDeltaRandDropFoneRawPExpr": {
+      "macro": "\\StratQwenEightDeltaRandDropFoneRawPExpr",
+      "value": "$p = 0.3128$",
+      "numeric": 0.3128,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.Qwen3-8B_stratified_random_drop.p_value",
+      "description": "Qwen3-8B between-stratum stratified_random_drop raw ACL display p expression (token_f1)"
+    },
     "StratQwenEightDeltaRandDropFoneFullHolmP": {
       "macro": "\\StratQwenEightDeltaRandDropFoneFullHolmP",
       "value": "1.0000",
@@ -6873,6 +8113,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "token_f1.Qwen3-8B_stratified_random_drop.holm_full_p_adj",
       "description": "Qwen3-8B between-stratum stratified_random_drop Full Holm p_adj (token_f1)"
+    },
+    "StratQwenEightDeltaRandDropFoneFullHolmPExpr": {
+      "macro": "\\StratQwenEightDeltaRandDropFoneFullHolmPExpr",
+      "value": "$p_{\\text{adj}} = 1.0000$",
+      "numeric": 1.0,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.Qwen3-8B_stratified_random_drop.holm_full_p_adj",
+      "description": "Qwen3-8B between-stratum stratified_random_drop Full Holm ACL display p_adj expression (token_f1)"
     },
     "StratQwenEightDeltaRandDropFoneFullSimCi": {
       "macro": "\\StratQwenEightDeltaRandDropFoneFullSimCi",
@@ -7210,6 +8458,14 @@
       "source_field": "exact_match.Qwen3-4B_stratified_gap.p_value",
       "description": "Qwen3-4B between-stratum stratified_gap raw p (exact_match)"
     },
+    "StratQwenFourDeltaGapEmRawPExpr": {
+      "macro": "\\StratQwenFourDeltaGapEmRawPExpr",
+      "value": "$p = 0.4512$",
+      "numeric": 0.4512,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.Qwen3-4B_stratified_gap.p_value",
+      "description": "Qwen3-4B between-stratum stratified_gap raw ACL display p expression (exact_match)"
+    },
     "StratQwenFourDeltaGapEmCoreHolmP": {
       "macro": "\\StratQwenFourDeltaGapEmCoreHolmP",
       "value": "1.0000",
@@ -7218,6 +8474,14 @@
       "source_field": "exact_match.Qwen3-4B_stratified_gap.holm_core_gap_p_adj",
       "description": "Qwen3-4B between-stratum stratified_gap Core Holm p_adj (exact_match)"
     },
+    "StratQwenFourDeltaGapEmCoreHolmPExpr": {
+      "macro": "\\StratQwenFourDeltaGapEmCoreHolmPExpr",
+      "value": "$p_{\\text{adj}} = 1.0000$",
+      "numeric": 1.0,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.Qwen3-4B_stratified_gap.holm_core_gap_p_adj",
+      "description": "Qwen3-4B between-stratum stratified_gap Core Holm ACL display p_adj expression (exact_match)"
+    },
     "StratQwenFourDeltaGapEmFullHolmP": {
       "macro": "\\StratQwenFourDeltaGapEmFullHolmP",
       "value": "1.0000",
@@ -7225,6 +8489,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "exact_match.Qwen3-4B_stratified_gap.holm_full_p_adj",
       "description": "Qwen3-4B between-stratum stratified_gap Full Holm p_adj (exact_match)"
+    },
+    "StratQwenFourDeltaGapEmFullHolmPExpr": {
+      "macro": "\\StratQwenFourDeltaGapEmFullHolmPExpr",
+      "value": "$p_{\\text{adj}} = 1.0000$",
+      "numeric": 1.0,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.Qwen3-4B_stratified_gap.holm_full_p_adj",
+      "description": "Qwen3-4B between-stratum stratified_gap Full Holm ACL display p_adj expression (exact_match)"
     },
     "StratQwenFourDeltaGapEmFullSimCi": {
       "macro": "\\StratQwenFourDeltaGapEmFullSimCi",
@@ -7258,6 +8530,14 @@
       "source_field": "exact_match.Qwen3-4B_stratified_hard_drop.p_value",
       "description": "Qwen3-4B between-stratum stratified_hard_drop raw p (exact_match)"
     },
+    "StratQwenFourDeltaHardDropEmRawPExpr": {
+      "macro": "\\StratQwenFourDeltaHardDropEmRawPExpr",
+      "value": "$p = 0.5432$",
+      "numeric": 0.5432,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.Qwen3-4B_stratified_hard_drop.p_value",
+      "description": "Qwen3-4B between-stratum stratified_hard_drop raw ACL display p expression (exact_match)"
+    },
     "StratQwenFourDeltaHardDropEmFullHolmP": {
       "macro": "\\StratQwenFourDeltaHardDropEmFullHolmP",
       "value": "1.0000",
@@ -7265,6 +8545,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "exact_match.Qwen3-4B_stratified_hard_drop.holm_full_p_adj",
       "description": "Qwen3-4B between-stratum stratified_hard_drop Full Holm p_adj (exact_match)"
+    },
+    "StratQwenFourDeltaHardDropEmFullHolmPExpr": {
+      "macro": "\\StratQwenFourDeltaHardDropEmFullHolmPExpr",
+      "value": "$p_{\\text{adj}} = 1.0000$",
+      "numeric": 1.0,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.Qwen3-4B_stratified_hard_drop.holm_full_p_adj",
+      "description": "Qwen3-4B between-stratum stratified_hard_drop Full Holm ACL display p_adj expression (exact_match)"
     },
     "StratQwenFourDeltaHardDropEmFullSimCi": {
       "macro": "\\StratQwenFourDeltaHardDropEmFullSimCi",
@@ -7298,6 +8586,14 @@
       "source_field": "exact_match.Qwen3-4B_stratified_random_drop.p_value",
       "description": "Qwen3-4B between-stratum stratified_random_drop raw p (exact_match)"
     },
+    "StratQwenFourDeltaRandDropEmRawPExpr": {
+      "macro": "\\StratQwenFourDeltaRandDropEmRawPExpr",
+      "value": "$p = 0.8826$",
+      "numeric": 0.8826,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.Qwen3-4B_stratified_random_drop.p_value",
+      "description": "Qwen3-4B between-stratum stratified_random_drop raw ACL display p expression (exact_match)"
+    },
     "StratQwenFourDeltaRandDropEmFullHolmP": {
       "macro": "\\StratQwenFourDeltaRandDropEmFullHolmP",
       "value": "1.0000",
@@ -7305,6 +8601,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "exact_match.Qwen3-4B_stratified_random_drop.holm_full_p_adj",
       "description": "Qwen3-4B between-stratum stratified_random_drop Full Holm p_adj (exact_match)"
+    },
+    "StratQwenFourDeltaRandDropEmFullHolmPExpr": {
+      "macro": "\\StratQwenFourDeltaRandDropEmFullHolmPExpr",
+      "value": "$p_{\\text{adj}} = 1.0000$",
+      "numeric": 1.0,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.Qwen3-4B_stratified_random_drop.holm_full_p_adj",
+      "description": "Qwen3-4B between-stratum stratified_random_drop Full Holm ACL display p_adj expression (exact_match)"
     },
     "StratQwenFourDeltaRandDropEmFullSimCi": {
       "macro": "\\StratQwenFourDeltaRandDropEmFullSimCi",
@@ -7338,6 +8642,14 @@
       "source_field": "token_f1.Qwen3-4B_stratified_gap.p_value",
       "description": "Qwen3-4B between-stratum stratified_gap raw p (token_f1)"
     },
+    "StratQwenFourDeltaGapFoneRawPExpr": {
+      "macro": "\\StratQwenFourDeltaGapFoneRawPExpr",
+      "value": "$p = 0.2878$",
+      "numeric": 0.2878,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.Qwen3-4B_stratified_gap.p_value",
+      "description": "Qwen3-4B between-stratum stratified_gap raw ACL display p expression (token_f1)"
+    },
     "StratQwenFourDeltaGapFoneCoreHolmP": {
       "macro": "\\StratQwenFourDeltaGapFoneCoreHolmP",
       "value": "0.8634",
@@ -7346,6 +8658,14 @@
       "source_field": "token_f1.Qwen3-4B_stratified_gap.holm_core_gap_p_adj",
       "description": "Qwen3-4B between-stratum stratified_gap Core Holm p_adj (token_f1)"
     },
+    "StratQwenFourDeltaGapFoneCoreHolmPExpr": {
+      "macro": "\\StratQwenFourDeltaGapFoneCoreHolmPExpr",
+      "value": "$p_{\\text{adj}} = 0.8634$",
+      "numeric": 0.8634,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.Qwen3-4B_stratified_gap.holm_core_gap_p_adj",
+      "description": "Qwen3-4B between-stratum stratified_gap Core Holm ACL display p_adj expression (token_f1)"
+    },
     "StratQwenFourDeltaGapFoneFullHolmP": {
       "macro": "\\StratQwenFourDeltaGapFoneFullHolmP",
       "value": "1.0000",
@@ -7353,6 +8673,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "token_f1.Qwen3-4B_stratified_gap.holm_full_p_adj",
       "description": "Qwen3-4B between-stratum stratified_gap Full Holm p_adj (token_f1)"
+    },
+    "StratQwenFourDeltaGapFoneFullHolmPExpr": {
+      "macro": "\\StratQwenFourDeltaGapFoneFullHolmPExpr",
+      "value": "$p_{\\text{adj}} = 1.0000$",
+      "numeric": 1.0,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.Qwen3-4B_stratified_gap.holm_full_p_adj",
+      "description": "Qwen3-4B between-stratum stratified_gap Full Holm ACL display p_adj expression (token_f1)"
     },
     "StratQwenFourDeltaGapFoneFullSimCi": {
       "macro": "\\StratQwenFourDeltaGapFoneFullSimCi",
@@ -7386,6 +8714,14 @@
       "source_field": "token_f1.Qwen3-4B_stratified_hard_drop.p_value",
       "description": "Qwen3-4B between-stratum stratified_hard_drop raw p (token_f1)"
     },
+    "StratQwenFourDeltaHardDropFoneRawPExpr": {
+      "macro": "\\StratQwenFourDeltaHardDropFoneRawPExpr",
+      "value": "$p = 0.1594$",
+      "numeric": 0.1594,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.Qwen3-4B_stratified_hard_drop.p_value",
+      "description": "Qwen3-4B between-stratum stratified_hard_drop raw ACL display p expression (token_f1)"
+    },
     "StratQwenFourDeltaHardDropFoneFullHolmP": {
       "macro": "\\StratQwenFourDeltaHardDropFoneFullHolmP",
       "value": "1.0000",
@@ -7393,6 +8729,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "token_f1.Qwen3-4B_stratified_hard_drop.holm_full_p_adj",
       "description": "Qwen3-4B between-stratum stratified_hard_drop Full Holm p_adj (token_f1)"
+    },
+    "StratQwenFourDeltaHardDropFoneFullHolmPExpr": {
+      "macro": "\\StratQwenFourDeltaHardDropFoneFullHolmPExpr",
+      "value": "$p_{\\text{adj}} = 1.0000$",
+      "numeric": 1.0,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.Qwen3-4B_stratified_hard_drop.holm_full_p_adj",
+      "description": "Qwen3-4B between-stratum stratified_hard_drop Full Holm ACL display p_adj expression (token_f1)"
     },
     "StratQwenFourDeltaHardDropFoneFullSimCi": {
       "macro": "\\StratQwenFourDeltaHardDropFoneFullSimCi",
@@ -7426,6 +8770,14 @@
       "source_field": "token_f1.Qwen3-4B_stratified_random_drop.p_value",
       "description": "Qwen3-4B between-stratum stratified_random_drop raw p (token_f1)"
     },
+    "StratQwenFourDeltaRandDropFoneRawPExpr": {
+      "macro": "\\StratQwenFourDeltaRandDropFoneRawPExpr",
+      "value": "$p = 0.7298$",
+      "numeric": 0.7298,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.Qwen3-4B_stratified_random_drop.p_value",
+      "description": "Qwen3-4B between-stratum stratified_random_drop raw ACL display p expression (token_f1)"
+    },
     "StratQwenFourDeltaRandDropFoneFullHolmP": {
       "macro": "\\StratQwenFourDeltaRandDropFoneFullHolmP",
       "value": "1.0000",
@@ -7433,6 +8785,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "token_f1.Qwen3-4B_stratified_random_drop.holm_full_p_adj",
       "description": "Qwen3-4B between-stratum stratified_random_drop Full Holm p_adj (token_f1)"
+    },
+    "StratQwenFourDeltaRandDropFoneFullHolmPExpr": {
+      "macro": "\\StratQwenFourDeltaRandDropFoneFullHolmPExpr",
+      "value": "$p_{\\text{adj}} = 1.0000$",
+      "numeric": 1.0,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.Qwen3-4B_stratified_random_drop.holm_full_p_adj",
+      "description": "Qwen3-4B between-stratum stratified_random_drop Full Holm ACL display p_adj expression (token_f1)"
     },
     "StratQwenFourDeltaRandDropFoneFullSimCi": {
       "macro": "\\StratQwenFourDeltaRandDropFoneFullSimCi",
@@ -7770,6 +9130,14 @@
       "source_field": "exact_match.Llama-3.1-8B-Instruct_stratified_gap.p_value",
       "description": "Llama-3.1-8B-Instruct between-stratum stratified_gap raw p (exact_match)"
     },
+    "StratLlamaEightDeltaGapEmRawPExpr": {
+      "macro": "\\StratLlamaEightDeltaGapEmRawPExpr",
+      "value": "$p = 0.7742$",
+      "numeric": 0.7742,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.Llama-3.1-8B-Instruct_stratified_gap.p_value",
+      "description": "Llama-3.1-8B-Instruct between-stratum stratified_gap raw ACL display p expression (exact_match)"
+    },
     "StratLlamaEightDeltaGapEmCoreHolmP": {
       "macro": "\\StratLlamaEightDeltaGapEmCoreHolmP",
       "value": "1.0000",
@@ -7778,6 +9146,14 @@
       "source_field": "exact_match.Llama-3.1-8B-Instruct_stratified_gap.holm_core_gap_p_adj",
       "description": "Llama-3.1-8B-Instruct between-stratum stratified_gap Core Holm p_adj (exact_match)"
     },
+    "StratLlamaEightDeltaGapEmCoreHolmPExpr": {
+      "macro": "\\StratLlamaEightDeltaGapEmCoreHolmPExpr",
+      "value": "$p_{\\text{adj}} = 1.0000$",
+      "numeric": 1.0,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.Llama-3.1-8B-Instruct_stratified_gap.holm_core_gap_p_adj",
+      "description": "Llama-3.1-8B-Instruct between-stratum stratified_gap Core Holm ACL display p_adj expression (exact_match)"
+    },
     "StratLlamaEightDeltaGapEmFullHolmP": {
       "macro": "\\StratLlamaEightDeltaGapEmFullHolmP",
       "value": "1.0000",
@@ -7785,6 +9161,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "exact_match.Llama-3.1-8B-Instruct_stratified_gap.holm_full_p_adj",
       "description": "Llama-3.1-8B-Instruct between-stratum stratified_gap Full Holm p_adj (exact_match)"
+    },
+    "StratLlamaEightDeltaGapEmFullHolmPExpr": {
+      "macro": "\\StratLlamaEightDeltaGapEmFullHolmPExpr",
+      "value": "$p_{\\text{adj}} = 1.0000$",
+      "numeric": 1.0,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.Llama-3.1-8B-Instruct_stratified_gap.holm_full_p_adj",
+      "description": "Llama-3.1-8B-Instruct between-stratum stratified_gap Full Holm ACL display p_adj expression (exact_match)"
     },
     "StratLlamaEightDeltaGapEmFullSimCi": {
       "macro": "\\StratLlamaEightDeltaGapEmFullSimCi",
@@ -7818,6 +9202,14 @@
       "source_field": "exact_match.Llama-3.1-8B-Instruct_stratified_hard_drop.p_value",
       "description": "Llama-3.1-8B-Instruct between-stratum stratified_hard_drop raw p (exact_match)"
     },
+    "StratLlamaEightDeltaHardDropEmRawPExpr": {
+      "macro": "\\StratLlamaEightDeltaHardDropEmRawPExpr",
+      "value": "$p = 0.0150$",
+      "numeric": 0.015,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.Llama-3.1-8B-Instruct_stratified_hard_drop.p_value",
+      "description": "Llama-3.1-8B-Instruct between-stratum stratified_hard_drop raw ACL display p expression (exact_match)"
+    },
     "StratLlamaEightDeltaHardDropEmFullHolmP": {
       "macro": "\\StratLlamaEightDeltaHardDropEmFullHolmP",
       "value": "0.1800",
@@ -7825,6 +9217,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "exact_match.Llama-3.1-8B-Instruct_stratified_hard_drop.holm_full_p_adj",
       "description": "Llama-3.1-8B-Instruct between-stratum stratified_hard_drop Full Holm p_adj (exact_match)"
+    },
+    "StratLlamaEightDeltaHardDropEmFullHolmPExpr": {
+      "macro": "\\StratLlamaEightDeltaHardDropEmFullHolmPExpr",
+      "value": "$p_{\\text{adj}} = 0.1800$",
+      "numeric": 0.18,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.Llama-3.1-8B-Instruct_stratified_hard_drop.holm_full_p_adj",
+      "description": "Llama-3.1-8B-Instruct between-stratum stratified_hard_drop Full Holm ACL display p_adj expression (exact_match)"
     },
     "StratLlamaEightDeltaHardDropEmFullSimCi": {
       "macro": "\\StratLlamaEightDeltaHardDropEmFullSimCi",
@@ -7858,6 +9258,14 @@
       "source_field": "exact_match.Llama-3.1-8B-Instruct_stratified_random_drop.p_value",
       "description": "Llama-3.1-8B-Instruct between-stratum stratified_random_drop raw p (exact_match)"
     },
+    "StratLlamaEightDeltaRandDropEmRawPExpr": {
+      "macro": "\\StratLlamaEightDeltaRandDropEmRawPExpr",
+      "value": "$p = 0.0156$",
+      "numeric": 0.0156,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.Llama-3.1-8B-Instruct_stratified_random_drop.p_value",
+      "description": "Llama-3.1-8B-Instruct between-stratum stratified_random_drop raw ACL display p expression (exact_match)"
+    },
     "StratLlamaEightDeltaRandDropEmFullHolmP": {
       "macro": "\\StratLlamaEightDeltaRandDropEmFullHolmP",
       "value": "0.1800",
@@ -7865,6 +9273,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "exact_match.Llama-3.1-8B-Instruct_stratified_random_drop.holm_full_p_adj",
       "description": "Llama-3.1-8B-Instruct between-stratum stratified_random_drop Full Holm p_adj (exact_match)"
+    },
+    "StratLlamaEightDeltaRandDropEmFullHolmPExpr": {
+      "macro": "\\StratLlamaEightDeltaRandDropEmFullHolmPExpr",
+      "value": "$p_{\\text{adj}} = 0.1800$",
+      "numeric": 0.18,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "exact_match.Llama-3.1-8B-Instruct_stratified_random_drop.holm_full_p_adj",
+      "description": "Llama-3.1-8B-Instruct between-stratum stratified_random_drop Full Holm ACL display p_adj expression (exact_match)"
     },
     "StratLlamaEightDeltaRandDropEmFullSimCi": {
       "macro": "\\StratLlamaEightDeltaRandDropEmFullSimCi",
@@ -7898,6 +9314,14 @@
       "source_field": "token_f1.Llama-3.1-8B-Instruct_stratified_gap.p_value",
       "description": "Llama-3.1-8B-Instruct between-stratum stratified_gap raw p (token_f1)"
     },
+    "StratLlamaEightDeltaGapFoneRawPExpr": {
+      "macro": "\\StratLlamaEightDeltaGapFoneRawPExpr",
+      "value": "$p = 0.3898$",
+      "numeric": 0.3898,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.Llama-3.1-8B-Instruct_stratified_gap.p_value",
+      "description": "Llama-3.1-8B-Instruct between-stratum stratified_gap raw ACL display p expression (token_f1)"
+    },
     "StratLlamaEightDeltaGapFoneCoreHolmP": {
       "macro": "\\StratLlamaEightDeltaGapFoneCoreHolmP",
       "value": "0.8634",
@@ -7906,6 +9330,14 @@
       "source_field": "token_f1.Llama-3.1-8B-Instruct_stratified_gap.holm_core_gap_p_adj",
       "description": "Llama-3.1-8B-Instruct between-stratum stratified_gap Core Holm p_adj (token_f1)"
     },
+    "StratLlamaEightDeltaGapFoneCoreHolmPExpr": {
+      "macro": "\\StratLlamaEightDeltaGapFoneCoreHolmPExpr",
+      "value": "$p_{\\text{adj}} = 0.8634$",
+      "numeric": 0.8634,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.Llama-3.1-8B-Instruct_stratified_gap.holm_core_gap_p_adj",
+      "description": "Llama-3.1-8B-Instruct between-stratum stratified_gap Core Holm ACL display p_adj expression (token_f1)"
+    },
     "StratLlamaEightDeltaGapFoneFullHolmP": {
       "macro": "\\StratLlamaEightDeltaGapFoneFullHolmP",
       "value": "1.0000",
@@ -7913,6 +9345,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "token_f1.Llama-3.1-8B-Instruct_stratified_gap.holm_full_p_adj",
       "description": "Llama-3.1-8B-Instruct between-stratum stratified_gap Full Holm p_adj (token_f1)"
+    },
+    "StratLlamaEightDeltaGapFoneFullHolmPExpr": {
+      "macro": "\\StratLlamaEightDeltaGapFoneFullHolmPExpr",
+      "value": "$p_{\\text{adj}} = 1.0000$",
+      "numeric": 1.0,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.Llama-3.1-8B-Instruct_stratified_gap.holm_full_p_adj",
+      "description": "Llama-3.1-8B-Instruct between-stratum stratified_gap Full Holm ACL display p_adj expression (token_f1)"
     },
     "StratLlamaEightDeltaGapFoneFullSimCi": {
       "macro": "\\StratLlamaEightDeltaGapFoneFullSimCi",
@@ -7946,6 +9386,14 @@
       "source_field": "token_f1.Llama-3.1-8B-Instruct_stratified_hard_drop.p_value",
       "description": "Llama-3.1-8B-Instruct between-stratum stratified_hard_drop raw p (token_f1)"
     },
+    "StratLlamaEightDeltaHardDropFoneRawPExpr": {
+      "macro": "\\StratLlamaEightDeltaHardDropFoneRawPExpr",
+      "value": "$p = 0.1744$",
+      "numeric": 0.1744,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.Llama-3.1-8B-Instruct_stratified_hard_drop.p_value",
+      "description": "Llama-3.1-8B-Instruct between-stratum stratified_hard_drop raw ACL display p expression (token_f1)"
+    },
     "StratLlamaEightDeltaHardDropFoneFullHolmP": {
       "macro": "\\StratLlamaEightDeltaHardDropFoneFullHolmP",
       "value": "1.0000",
@@ -7953,6 +9401,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "token_f1.Llama-3.1-8B-Instruct_stratified_hard_drop.holm_full_p_adj",
       "description": "Llama-3.1-8B-Instruct between-stratum stratified_hard_drop Full Holm p_adj (token_f1)"
+    },
+    "StratLlamaEightDeltaHardDropFoneFullHolmPExpr": {
+      "macro": "\\StratLlamaEightDeltaHardDropFoneFullHolmPExpr",
+      "value": "$p_{\\text{adj}} = 1.0000$",
+      "numeric": 1.0,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.Llama-3.1-8B-Instruct_stratified_hard_drop.holm_full_p_adj",
+      "description": "Llama-3.1-8B-Instruct between-stratum stratified_hard_drop Full Holm ACL display p_adj expression (token_f1)"
     },
     "StratLlamaEightDeltaHardDropFoneFullSimCi": {
       "macro": "\\StratLlamaEightDeltaHardDropFoneFullSimCi",
@@ -7986,6 +9442,14 @@
       "source_field": "token_f1.Llama-3.1-8B-Instruct_stratified_random_drop.p_value",
       "description": "Llama-3.1-8B-Instruct between-stratum stratified_random_drop raw p (token_f1)"
     },
+    "StratLlamaEightDeltaRandDropFoneRawPExpr": {
+      "macro": "\\StratLlamaEightDeltaRandDropFoneRawPExpr",
+      "value": "$p = 0.0362$",
+      "numeric": 0.0362,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.Llama-3.1-8B-Instruct_stratified_random_drop.p_value",
+      "description": "Llama-3.1-8B-Instruct between-stratum stratified_random_drop raw ACL display p expression (token_f1)"
+    },
     "StratLlamaEightDeltaRandDropFoneFullHolmP": {
       "macro": "\\StratLlamaEightDeltaRandDropFoneFullHolmP",
       "value": "0.3982",
@@ -7993,6 +9457,14 @@
       "source_file": "results/analysis/exploratory_contrasts_holm.csv",
       "source_field": "token_f1.Llama-3.1-8B-Instruct_stratified_random_drop.holm_full_p_adj",
       "description": "Llama-3.1-8B-Instruct between-stratum stratified_random_drop Full Holm p_adj (token_f1)"
+    },
+    "StratLlamaEightDeltaRandDropFoneFullHolmPExpr": {
+      "macro": "\\StratLlamaEightDeltaRandDropFoneFullHolmPExpr",
+      "value": "$p_{\\text{adj}} = 0.3982$",
+      "numeric": 0.3982,
+      "source_file": "results/analysis/exploratory_contrasts_holm.csv",
+      "source_field": "token_f1.Llama-3.1-8B-Instruct_stratified_random_drop.holm_full_p_adj",
+      "description": "Llama-3.1-8B-Instruct between-stratum stratified_random_drop Full Holm ACL display p_adj expression (token_f1)"
     },
     "StratLlamaEightDeltaRandDropFoneFullSimCi": {
       "macro": "\\StratLlamaEightDeltaRandDropFoneFullSimCi",

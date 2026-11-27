@@ -21,8 +21,10 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
+import subprocess
 import sys
 
 import pytest
@@ -31,7 +33,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from scripts.audit_paper import audit_paper  # noqa: E402
+from scripts.audit_paper import audit_paper, parse_bib_keys  # noqa: E402
 from scripts.export_paper_assets import (  # noqa: E402
     ANALYSIS_FIGURE_PDFS,
     CURATED_FAILURE_SPECS,
@@ -41,6 +43,9 @@ from scripts.export_paper_assets import (  # noqa: E402
     fmt_float,
     fmt_p,
     fmt_signed,
+    format_p_display,
+    format_p_expr,
+    format_p_table_cell,
     latex_escape,
 )
 from scripts.make_pipeline_diagram import make_pipeline_diagram  # noqa: E402
@@ -468,3 +473,176 @@ def test_audit_paper_passes_on_real_report_allow_stubs() -> None:
     assert not strict_res["ok"]
     assert any("[CLEANLINESS]" in e for e in strict_res["errors"])
     assert any("[ASSETS]" in e for e in strict_res["errors"])
+
+
+# ---------------------------------------------------------------------------
+# 5. Phase R2: ACL p-Value Polish, Verified Bibliography, Outline & Overleaf Sync
+# ---------------------------------------------------------------------------
+
+
+def test_format_p_display_and_companion_pexpr_macros() -> None:
+    """Verify format_p_display/expr/table_cell helpers and 1-to-1 *PExpr macro coverage."""
+    assert format_p_display(0.0) == "<0.0001"
+    assert format_p_display(0.00005) == "<0.0001"
+    assert format_p_display(0.0001) == "=0.0001"
+    assert format_p_display(0.0002) == "=0.0002"
+    assert format_p_display(1.0) == "=1.0000"
+
+    assert format_p_expr(0.0) == "$p < 0.0001$"
+    assert format_p_expr(0.0002) == "$p = 0.0002$"
+    assert format_p_expr(0.0, symbol=r"p_{\text{adj}}") == r"$p_{\text{adj}} < 0.0001$"
+    assert format_p_expr(0.04, symbol=r"p_{\text{adj}}") == r"$p_{\text{adj}} = 0.0400$"
+
+    assert format_p_table_cell(0.0) == "$<0.0001$"
+    assert format_p_table_cell(0.0, bold=True) == r"\textbf{\boldmath$<0.0001$}"
+    assert format_p_table_cell(0.04, bold=True) == r"\textbf{0.0400}"
+
+    tex_macros = _parse_macros_tex(GENERATED_DIR / "macros.tex")
+    manifest = json.loads((GENERATED_DIR / "macros_manifest.json").read_text(encoding="utf-8"))
+    manifest_macros = manifest["macros"]
+
+    # Spot-check headline ACL display macros
+    assert tex_macros["PrimaryEmHardDropP"] == "0.0000"
+    assert tex_macros["PrimaryEmHardDropPExpr"] == "$p < 0.0001$"
+    assert tex_macros["PrimaryEmGapP"] == "0.0002"
+    assert tex_macros["PrimaryEmGapPExpr"] == "$p = 0.0002$"
+    assert tex_macros["PrimaryFoneHardDropPExpr"] == "$p < 0.0001$"
+    assert tex_macros["PrimaryFoneGapPExpr"] == "$p = 0.0004$"
+    assert tex_macros["ExpEmScaleGapCoreHolmPExpr"] == r"$p_{\text{adj}} = 0.0400$"
+    assert tex_macros["ExpEmFamilyHardDropFullHolmPExpr"] == r"$p_{\text{adj}} < 0.0001$"
+
+    # Assert every single *P macro has a matching *PExpr companion with zero literal "= 0.0000"
+    p_macros = [k for k in tex_macros if k.endswith("P")]
+    assert len(p_macros) >= 180
+    for pname in p_macros:
+        expr_name = f"{pname}Expr"
+        assert expr_name in tex_macros, f"Missing companion display macro {expr_name} for {pname}"
+        raw_num = float(manifest_macros[pname]["numeric"])
+        is_adj = "HolmP" in pname
+        expected = format_p_expr(raw_num, symbol=r"p_{\text{adj}}" if is_adj else "p")
+        assert tex_macros[expr_name] == expected
+        assert "0.0000" not in tex_macros[expr_name]
+
+
+def test_no_zero_pvalues_in_generated_tables() -> None:
+    """Assert 'p=0.0000' and '0.0000' never appear as p-values in any generated LaTeX table."""
+    for tname in EXPECTED_TABLES:
+        tpath = TABLES_DIR / tname
+        text = tpath.read_text(encoding="utf-8")
+        assert "p=0.0000" not in text, f"Found literal 'p=0.0000' in {tname}"
+        assert "p = 0.0000" not in text, f"Found literal 'p = 0.0000' in {tname}"
+        assert "0.0000" not in text, f"Found literal '0.0000' in {tname}"
+
+    tab1 = (TABLES_DIR / "tab1_h1_primary.tex").read_text(encoding="utf-8")
+    assert "$p < 0.0001$" in tab1
+    assert "$p = 0.0002$" in tab1
+
+    tab3 = (TABLES_DIR / "tab3_exploratory_summary.tex").read_text(encoding="utf-8")
+    assert "$<0.0001$" in tab3
+
+    tab3b = (TABLES_DIR / "tab3b_exploratory_full_appendix.tex").read_text(encoding="utf-8")
+    assert "$<0.0001$" in tab3b
+
+
+def test_verified_custom_bib_and_locked_outline() -> None:
+    """Verify report/custom.bib has exactly 18 verified keys and OUTLINE.md maps all assets & citations."""
+    expected_bib_keys = {
+        "lewis2020rag",
+        "shi2023irrelevant",
+        "yoran2024making",
+        "cuconasu2024power",
+        "jia2017adversarial",
+        "liu2024lost",
+        "levy2024same",
+        "longpre2021entity",
+        "mallen2023trust",
+        "xie2024adaptive",
+        "rajpurkar2018know",
+        "yang2025qwen3",
+        "grattafiori2024llama3",
+        "reimers2019sentence",
+        "johnson2021billion",
+        "holm1979simple",
+        "efron1993bootstrap",
+        "dror2018hitchhiker",
+    }
+    bib_keys = parse_bib_keys(REPORT_DIR / "custom.bib")
+    assert len(bib_keys) == 18
+    assert bib_keys == expected_bib_keys
+
+    outline_path = REPORT_DIR / "OUTLINE.md"
+    assert outline_path.exists(), "Missing report/OUTLINE.md"
+    outline_text = outline_path.read_text(encoding="utf-8")
+
+    for key in expected_bib_keys:
+        assert key in outline_text, f"BibTeX key {key!r} missing from report/OUTLINE.md"
+    for pdf_name in ("fig0_pipeline_architecture.pdf", *ANALYSIS_FIGURE_PDFS):
+        assert pdf_name in outline_text, f"Figure {pdf_name!r} missing from report/OUTLINE.md"
+    for tname in EXPECTED_TABLES:
+        assert tname in outline_text, f"Table {tname!r} missing from report/OUTLINE.md"
+    assert "70%" in outline_text and "30%" in outline_text
+
+
+def test_sync_overleaf_script_behavior(tmp_path: Path) -> None:
+    """Verify scripts/sync_overleaf.sh is executable, guards missing dir, and syncs cleanly offline."""
+    script_path = REPO_ROOT / "scripts" / "sync_overleaf.sh"
+    assert script_path.exists(), "Missing scripts/sync_overleaf.sh"
+    assert os.access(script_path, os.X_OK), "scripts/sync_overleaf.sh must be executable"
+
+    # 1. Missing OVERLEAF_DIR exits non-zero with clear setup instructions
+    missing_dir = tmp_path / "does-not-exist"
+    env = dict(os.environ)
+    env["OVERLEAF_DIR"] = str(missing_dir)
+    env["HF_HUB_OFFLINE"] = "1"
+    proc_missing = subprocess.run(
+        [str(script_path)],
+        cwd=str(REPO_ROOT),
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc_missing.returncode != 0
+    assert "git clone" in proc_missing.stderr
+
+    # 2. Offline local bare remote + mirror clone end-to-end sync verification
+    bare_remote = tmp_path / "overleaf-remote.git"
+    mirror_dir = tmp_path / "rag-study-overleaf"
+    subprocess.run(["git", "init", "--bare", str(bare_remote)], check=True, capture_output=True)
+    subprocess.run(["git", "clone", str(bare_remote), str(mirror_dir)], check=True, capture_output=True)
+    subprocess.run(["git", "-C", str(mirror_dir), "config", "user.name", "Test Sync"], check=True)
+    subprocess.run(["git", "-C", str(mirror_dir), "config", "user.email", "test@example.com"], check=True)
+    (mirror_dir / "README_INIT.txt").write_text("init\n", encoding="utf-8")
+    subprocess.run(["git", "-C", str(mirror_dir), "add", "-A"], check=True)
+    subprocess.run(["git", "-C", str(mirror_dir), "commit", "-m", "init"], check=True, capture_output=True)
+    subprocess.run(["git", "-C", str(mirror_dir), "push", "-u", "origin", "HEAD"], check=True, capture_output=True)
+
+    env["OVERLEAF_DIR"] = str(mirror_dir)
+    proc_sync = subprocess.run(
+        [str(script_path), "test: sync ACL report"],
+        cwd=str(REPO_ROOT),
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc_sync.returncode == 0, f"sync_overleaf.sh failed:\nSTDOUT:\n{proc_sync.stdout}\nSTDERR:\n{proc_sync.stderr}"
+    assert (mirror_dir / "main.tex").exists()
+    assert (mirror_dir / "custom.bib").exists()
+    assert (mirror_dir / "generated" / "macros.tex").exists()
+    assert (mirror_dir / "generated" / "tables" / "tab1_h1_primary.tex").exists()
+    assert (mirror_dir / "figures" / "fig0_pipeline_architecture.pdf").exists()
+    # Excluded internal planning/manifest files must NOT be synced to Overleaf
+    assert not (mirror_dir / "REPORT_RULES.md").exists()
+    assert not (mirror_dir / "OUTLINE.md").exists()
+    assert not (mirror_dir / "generated" / "macros_manifest.json").exists()
+    assert not (mirror_dir / "README_INIT.txt").exists()
+
+    # Verify commit message landed on remote
+    log_out = subprocess.run(
+        ["git", "-C", str(bare_remote), "log", "-n", "1", "--pretty=%s"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    assert log_out == "test: sync ACL report"

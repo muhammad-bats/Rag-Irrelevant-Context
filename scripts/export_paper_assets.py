@@ -160,9 +160,37 @@ def fmt_ci(low: float, high: float, *, signed: bool = True, digits: int = 2) -> 
 
 
 def fmt_p(value: float) -> str:
-    """Format a p-value to 4 decimal places."""
+    """Format a raw numeric p-value to 4 decimal places."""
     val = 0.0 if abs(value) < 5e-5 else float(value)
     return f"{val:.4f}"
+
+
+def format_p_display(val: float) -> str:
+    """Format a bootstrap p-value relation suffix respecting B=10,000 resolution (1e-4).
+
+    Returns `"<0.0001"` when `val < 0.0001` (e.g., `0.0`), else `f"={val:.4f}"`.
+    """
+    v = float(val)
+    if v < 0.0001:
+        return "<0.0001"
+    return f"={v:.4f}"
+
+
+def format_p_expr(val: float, *, symbol: str = "p") -> str:
+    """Format an ACL-compliant inline LaTeX p-value expression (`$p < 0.0001$` or `$p = 0.0002$`)."""
+    rel = format_p_display(val)
+    if rel.startswith("<"):
+        return f"${symbol} < 0.0001$"
+    return f"${symbol} = {rel[1:]}$"
+
+
+def format_p_table_cell(val: float, *, bold: bool = False) -> str:
+    """Format a standalone table-column p-value cell (`$<0.0001$` or `0.0002`, optionally bold)."""
+    rel = format_p_display(val)
+    if rel.startswith("<"):
+        return r"\textbf{\boldmath$<0.0001$}" if bold else "$<0.0001$"
+    num = rel[1:]
+    return f"\\textbf{{{num}}}" if bold else num
 
 
 def parse_float(raw: str | None) -> float:
@@ -1110,6 +1138,14 @@ def build_macros_and_tables(repo_root: Path) -> tuple[MacroRegistry, dict[str, s
                 source_field=f"{metric_key}.{fprefix}_p_value",
                 description=f"Primary H1 Qwen3-8B {metric_key} {fprefix} bootstrap p-value",
             )
+            reg.add(
+                f"Primary{mtok}{cname}PExpr",
+                format_p_expr(pv),
+                numeric=pv,
+                source_file=src_file,
+                source_field=f"{metric_key}.{fprefix}_p_value",
+                description=f"Primary H1 Qwen3-8B {metric_key} {fprefix} ACL display p-value expression",
+            )
 
         reg.add(
             f"Primary{mtok}DecisionClass",
@@ -1259,6 +1295,14 @@ def build_macros_and_tables(repo_root: Path) -> tuple[MacroRegistry, dict[str, s
                     description=f"{model_name} {ctok} EM drop vs oracle p-value",
                 )
                 reg.add(
+                    f"Dose{mtok}{ctok}DropEmPExpr",
+                    format_p_expr(d_em_p),
+                    numeric=d_em_p,
+                    source_file=src_dose,
+                    source_field=f"{sf_prefix}.drop_vs_oracle_em_p_value",
+                    description=f"{model_name} {ctok} EM drop vs oracle ACL display p-value expression",
+                )
+                reg.add(
                     f"Dose{mtok}{ctok}DropFone",
                     fmt_signed(d_f1, 2),
                     numeric=d_f1,
@@ -1281,6 +1325,14 @@ def build_macros_and_tables(repo_root: Path) -> tuple[MacroRegistry, dict[str, s
                     source_file=src_dose,
                     source_field=f"{sf_prefix}.drop_vs_oracle_f1_p_value",
                     description=f"{model_name} {ctok} Token F1 drop vs oracle p-value",
+                )
+                reg.add(
+                    f"Dose{mtok}{ctok}DropFonePExpr",
+                    format_p_expr(d_f1_p),
+                    numeric=d_f1_p,
+                    source_file=src_dose,
+                    source_field=f"{sf_prefix}.drop_vs_oracle_f1_p_value",
+                    description=f"{model_name} {ctok} Token F1 drop vs oracle ACL display p-value expression",
                 )
 
                 if dtype == "hard_negative":
@@ -1318,6 +1370,14 @@ def build_macros_and_tables(repo_root: Path) -> tuple[MacroRegistry, dict[str, s
                         description=f"{model_name} n={n} hard-vs-random EM gap p-value",
                     )
                     reg.add(
+                        f"Dose{mtok}Gap{nw}EmPExpr",
+                        format_p_expr(g_em_p),
+                        numeric=g_em_p,
+                        source_file=src_dose,
+                        source_field=f"{sf_prefix}.gap_em_p_value",
+                        description=f"{model_name} n={n} hard-vs-random EM gap ACL display p-value expression",
+                    )
+                    reg.add(
                         f"Dose{mtok}Gap{nw}Fone",
                         fmt_signed(g_f1, 2),
                         numeric=g_f1,
@@ -1340,6 +1400,14 @@ def build_macros_and_tables(repo_root: Path) -> tuple[MacroRegistry, dict[str, s
                         source_file=src_dose,
                         source_field=f"{sf_prefix}.gap_f1_p_value",
                         description=f"{model_name} n={n} hard-vs-random F1 gap p-value",
+                    )
+                    reg.add(
+                        f"Dose{mtok}Gap{nw}FonePExpr",
+                        format_p_expr(g_f1_p),
+                        numeric=g_f1_p,
+                        source_file=src_dose,
+                        source_field=f"{sf_prefix}.gap_f1_p_value",
+                        description=f"{model_name} n={n} hard-vs-random F1 gap ACL display p-value expression",
                     )
 
     # =========================================================================
@@ -1409,6 +1477,14 @@ def build_macros_and_tables(repo_root: Path) -> tuple[MacroRegistry, dict[str, s
                 source_field=f"{sf}.p_value",
                 description=f"Exploratory n=8 {metric_key} {cid} raw p-value",
             )
+            reg.add(
+                f"Exp{mtok}{ctok}RawPExpr",
+                format_p_expr(raw_p),
+                numeric=raw_p,
+                source_file=src_exp,
+                source_field=f"{sf}.p_value",
+                description=f"Exploratory n=8 {metric_key} {cid} raw ACL display p-value expression",
+            )
             if core_p is not None and core_lo is not None and core_hi is not None:
                 reg.add(
                     f"Exp{mtok}{ctok}CoreHolmP",
@@ -1417,6 +1493,14 @@ def build_macros_and_tables(repo_root: Path) -> tuple[MacroRegistry, dict[str, s
                     source_file=src_exp,
                     source_field=f"{sf}.holm_core_gap_p_adj",
                     description=f"Exploratory n=8 {metric_key} {cid} Core Gap Holm p_adj (m=5)",
+                )
+                reg.add(
+                    f"Exp{mtok}{ctok}CoreHolmPExpr",
+                    format_p_expr(core_p, symbol=r"p_{\text{adj}}"),
+                    numeric=core_p,
+                    source_file=src_exp,
+                    source_field=f"{sf}.holm_core_gap_p_adj",
+                    description=f"Exploratory n=8 {metric_key} {cid} Core Gap Holm ACL display p_adj expression (m=5)",
                 )
                 reg.add(
                     f"Exp{mtok}{ctok}CoreSimCi",
@@ -1433,6 +1517,14 @@ def build_macros_and_tables(repo_root: Path) -> tuple[MacroRegistry, dict[str, s
                 source_file=src_exp,
                 source_field=f"{sf}.holm_full_p_adj",
                 description=f"Exploratory n=8 {metric_key} {cid} Full Holm p_adj (m=15)",
+            )
+            reg.add(
+                f"Exp{mtok}{ctok}FullHolmPExpr",
+                format_p_expr(full_p, symbol=r"p_{\text{adj}}"),
+                numeric=full_p,
+                source_file=src_exp,
+                source_field=f"{sf}.holm_full_p_adj",
+                description=f"Exploratory n=8 {metric_key} {cid} Full Holm ACL display p_adj expression (m=15)",
             )
             reg.add(
                 f"Exp{mtok}{ctok}FullSimCi",
@@ -1483,6 +1575,14 @@ def build_macros_and_tables(repo_root: Path) -> tuple[MacroRegistry, dict[str, s
                     source_file=src_exp,
                     source_field=f"{metric_key}.{cid}_n{n}.p_value",
                     description=f"Exploratory n={n} {metric_key} {cid} raw p-value",
+                )
+                reg.add(
+                    f"ExpDose{mtok}{ctok}{nw}RawPExpr",
+                    format_p_expr(dp),
+                    numeric=dp,
+                    source_file=src_exp,
+                    source_field=f"{metric_key}.{cid}_n{n}.p_value",
+                    description=f"Exploratory n={n} {metric_key} {cid} raw ACL display p-value expression",
                 )
 
     # =========================================================================
@@ -1588,6 +1688,14 @@ def build_macros_and_tables(repo_root: Path) -> tuple[MacroRegistry, dict[str, s
                     source_field=f"{metric_key}.{cid}.p_value",
                     description=f"{model_name} between-stratum {kind_key} raw p ({metric_key})",
                 )
+                reg.add(
+                    f"Strat{mtok}{ktok}{mettok}RawPExpr",
+                    format_p_expr(raw_p),
+                    numeric=raw_p,
+                    source_file=src_exp,
+                    source_field=f"{metric_key}.{cid}.p_value",
+                    description=f"{model_name} between-stratum {kind_key} raw ACL display p expression ({metric_key})",
+                )
                 if core_p is not None:
                     reg.add(
                         f"Strat{mtok}{ktok}{mettok}CoreHolmP",
@@ -1597,6 +1705,14 @@ def build_macros_and_tables(repo_root: Path) -> tuple[MacroRegistry, dict[str, s
                         source_field=f"{metric_key}.{cid}.holm_core_gap_p_adj",
                         description=f"{model_name} between-stratum {kind_key} Core Holm p_adj ({metric_key})",
                     )
+                    reg.add(
+                        f"Strat{mtok}{ktok}{mettok}CoreHolmPExpr",
+                        format_p_expr(core_p, symbol=r"p_{\text{adj}}"),
+                        numeric=core_p,
+                        source_file=src_exp,
+                        source_field=f"{metric_key}.{cid}.holm_core_gap_p_adj",
+                        description=f"{model_name} between-stratum {kind_key} Core Holm ACL display p_adj expression ({metric_key})",
+                    )
                 reg.add(
                     f"Strat{mtok}{ktok}{mettok}FullHolmP",
                     fmt_p(full_p),
@@ -1604,6 +1720,14 @@ def build_macros_and_tables(repo_root: Path) -> tuple[MacroRegistry, dict[str, s
                     source_file=src_exp,
                     source_field=f"{metric_key}.{cid}.holm_full_p_adj",
                     description=f"{model_name} between-stratum {kind_key} Full Holm p_adj ({metric_key})",
+                )
+                reg.add(
+                    f"Strat{mtok}{ktok}{mettok}FullHolmPExpr",
+                    format_p_expr(full_p, symbol=r"p_{\text{adj}}"),
+                    numeric=full_p,
+                    source_file=src_exp,
+                    source_field=f"{metric_key}.{cid}.holm_full_p_adj",
+                    description=f"{model_name} between-stratum {kind_key} Full Holm ACL display p_adj expression ({metric_key})",
                 )
                 reg.add(
                     f"Strat{mtok}{ktok}{mettok}FullSimCi",
@@ -2148,15 +2272,15 @@ def _render_tab1_h1_primary(h1_by_metric: dict[str, dict[str, str]]) -> str:
         hard = fmt_float(parse_float(r["hard_n8_pct"]), 2)
         rand = fmt_float(parse_float(r["random_n8_pct"]), 2)
         hd = f"{fmt_signed(parse_float(r['hard_drop_pts']), 2)} {fmt_ci(parse_float(r['hard_drop_ci_low_pts']), parse_float(r['hard_drop_ci_high_pts']))}"
-        hd_p = fmt_p(parse_float(r["hard_drop_p_value"]))
+        hd_p_expr = format_p_expr(parse_float(r["hard_drop_p_value"]))
         rd = f"{fmt_signed(parse_float(r['random_drop_pts']), 2)} {fmt_ci(parse_float(r['random_drop_ci_low_pts']), parse_float(r['random_drop_ci_high_pts']))}"
-        rd_p = fmt_p(parse_float(r["random_drop_p_value"]))
+        rd_p_expr = format_p_expr(parse_float(r["random_drop_p_value"]))
         gap = f"{fmt_signed(parse_float(r['gap_pts']), 2)} {fmt_ci(parse_float(r['gap_ci_low_pts']), parse_float(r['gap_ci_high_pts']))}"
-        gap_p = fmt_p(parse_float(r["gap_p_value"]))
+        gap_p_expr = format_p_expr(parse_float(r["gap_p_value"]))
         dcls = latex_escape(r["decision_class"])
         rows_tex.append(
-            f"{label} & {oracle} & {hard} & {rand} & \\textbf{{{hd}}} ($p={hd_p}$) & "
-            f"{rd} ($p={rd_p}$) & \\textbf{{{gap}}} ($p={gap_p}$) & {dcls} \\\\"
+            f"{label} & {oracle} & {hard} & {rand} & \\textbf{{{hd}}} ({hd_p_expr}) & "
+            f"{rd} ({rd_p_expr}) & \\textbf{{{gap}}} ({gap_p_expr}) & {dcls} \\\\"
         )
 
     return "\n".join(
@@ -2177,7 +2301,8 @@ def _render_tab1_h1_primary(h1_by_metric: dict[str, dict[str, str]]) -> str:
             "\\end{tabular}%",
             "}",
             "\\caption{Pre-registered primary hypothesis H1 on \\texttt{Qwen3-8B} at $n{=}8$ "
-            "($N{=}500$ questions, 3 independent distractor seeds averaged per question, 10,000 paired bootstrap resamples). "
+            "($N{=}500$ questions, 3 independent distractor seeds averaged per question, 10,000 paired bootstrap resamples; "
+            "$p < 0.0001$ denotes zero bootstrap exceedances at $B{=}10{,}000$ resolution). "
             "Pre-registered criteria: Hard Drop $\\ge 5.0$ pts and Gap $\\ge 3.0$ pts with both 95\\% CIs excluding 0; "
             "Decision Class (i) denotes full support on both criteria.}",
             "\\label{tab:h1_primary}",
@@ -2284,15 +2409,15 @@ def _render_tab3_exploratory_summary(
         def _fmt_block(r: dict[str, str]) -> str:
             est = fmt_signed(parse_float(r["estimate_pts"]), 2)
             ci = fmt_ci(parse_float(r["ci_low_pts"]), parse_float(r["ci_high_pts"]), signed=True)
-            rp = fmt_p(parse_float(r["p_value"]))
+            rp = format_p_table_cell(parse_float(r["p_value"]), bold=False)
             cp_raw = parse_optional_float(r["holm_core_gap_p_adj"])
-            cp = fmt_p(cp_raw) if cp_raw is not None else "--"
-            if cp_raw is not None and parse_bool(r["holm_core_gap_significant"]):
-                cp = f"\\textbf{{{cp}}}"
+            cp = (
+                format_p_table_cell(cp_raw, bold=parse_bool(r["holm_core_gap_significant"]))
+                if cp_raw is not None
+                else "--"
+            )
             fp_raw = parse_float(r["holm_full_p_adj"])
-            fp = fmt_p(fp_raw)
-            if parse_bool(r["holm_full_significant"]):
-                fp = f"\\textbf{{{fp}}}"
+            fp = format_p_table_cell(fp_raw, bold=parse_bool(r["holm_full_significant"]))
             return f"{est} {ci} & {rp} & {cp} & {fp}"
 
         rows_tex.append(
@@ -2321,7 +2446,8 @@ def _render_tab3_exploratory_summary(
             "\\end{tabular}%",
             "}",
             "\\caption{Key pre-registered exploratory scale and model-family contrasts at $n{=}8$ "
-            "(10,000 paired bootstrap resamples). Core $p_{\\text{adj}}$ applies Holm--Bonferroni "
+            "(10,000 paired bootstrap resamples; $<0.0001$ denotes zero bootstrap exceedances at $B{=}10{,}000$ resolution). "
+            "Core $p_{\\text{adj}}$ applies Holm--Bonferroni "
             "correction across the pre-registered Core Gap family ($m{=}5$); Full $p_{\\text{adj}}$ "
             "applies Holm--Bonferroni correction across all $m{=}15$ exploratory contrasts (Table~\\ref{tab:exploratory_full}). "
             "Bold indicates Holm-significant adjusted $p < 0.05$.}",
@@ -2344,14 +2470,17 @@ def _render_tab3b_exploratory_full(exp_rows: list[dict[str, str]]) -> str:
             direction = latex_escape(r["direction"]).replace(" - ", " $-$ ")
             est = fmt_signed(parse_float(r["estimate_pts"]), 2)
             ci = fmt_ci(parse_float(r["ci_low_pts"]), parse_float(r["ci_high_pts"]), signed=True)
-            rp = fmt_p(parse_float(r["p_value"]))
+            rp = format_p_table_cell(parse_float(r["p_value"]), bold=False)
             cp_raw = parse_optional_float(r["holm_core_gap_p_adj"])
-            cp = fmt_p(cp_raw) if cp_raw is not None else "--"
-            if cp_raw is not None and parse_bool(r["holm_core_gap_significant"]):
-                cp = f"\\textbf{{{cp}}}"
-            fp = fmt_p(parse_float(r["holm_full_p_adj"]))
-            if parse_bool(r["holm_full_significant"]):
-                fp = f"\\textbf{{{fp}}}"
+            cp = (
+                format_p_table_cell(cp_raw, bold=parse_bool(r["holm_core_gap_significant"]))
+                if cp_raw is not None
+                else "--"
+            )
+            fp = format_p_table_cell(
+                parse_float(r["holm_full_p_adj"]),
+                bold=parse_bool(r["holm_full_significant"]),
+            )
             fsim = fmt_ci(
                 parse_float(r["holm_full_ci_low_pts"]),
                 parse_float(r["holm_full_ci_high_pts"]),
@@ -2390,7 +2519,8 @@ def _render_tab3b_exploratory_full(exp_rows: list[dict[str, str]]) -> str:
             "\\caption{Complete 15-contrast exploratory Holm--Bonferroni family at $n{=}8$ across "
             "Exact Match (Panel A) and Token F1 (Panel B), including step-down adjusted $p$-values "
             "for both the Core Gap family ($m{=}5$) and Full Exploratory family ($m{=}15$), together with "
-            "Full Holm simultaneous confidence intervals. Bold denotes $p_{\\text{adj}} < 0.05$.}",
+            "Full Holm simultaneous confidence intervals ($<0.0001$ denotes zero bootstrap exceedances at $B{=}10{,}000$ resolution). "
+            "Bold denotes $p_{\\text{adj}} < 0.05$.}",
             "\\label{tab:exploratory_full}",
             "\\end{table*}",
             "",
