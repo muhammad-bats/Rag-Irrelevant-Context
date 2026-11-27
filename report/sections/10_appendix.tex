@@ -1,4 +1,94 @@
-\section{Complete Exploratory Contrasts and Reproducibility Artifacts}
+\section{Supplementary Material}
 \label{sec:appendix}
-% TODO(Phase R3): Populate Appendix narrative referencing Table~\ref{tab:exploratory_full} and provenance hashes.
-Full provenance digests for the locked pre-registration (\texttt{\HashPreregShort}), frozen manifest (\texttt{\HashManifestShort}), and execution configuration (\texttt{\HashConfigShort}) verify end-to-end reproducibility.
+
+This appendix gives the exact prompts and extraction rules (Appendix~\ref{sec:appendix_prompts}), the complete exploratory statistics and retrieval-hardness breakdown (Appendix~\ref{sec:appendix_stats}), and model provenance and reproducibility artifacts (Appendix~\ref{sec:appendix_repro}).
+
+\subsection{Prompt Templates and Extraction Rules}
+\label{sec:appendix_prompts}
+
+Both templates below (\texttt{configs/prompt\_v1.yaml}) are sent as a single user turn through each model's native chat template with no system prompt; Qwen3 runs with thinking disabled. In RAG prompts, \texttt{\{i\}} numbers passages from 1 in context order, with the gold passage at its seeded slot among the $n{+}1$ passages. The oracle condition is the RAG template with the gold passage alone.
+
+\medskip
+\noindent\fbox{\parbox{\dimexpr\columnwidth-2\fboxsep-2\fboxrule\relax}{\scriptsize
+\textbf{Closed-book}\\[2pt]
+{\ttfamily Question: \{q\}\\
+Answer with the shortest possible answer, no explanation.}\\[5pt]
+\textbf{RAG and oracle} (passage line repeated for $i = 1, \ldots, n{+}1$)\\[2pt]
+{\ttfamily Context:\\
+{[}Document \{i\}{]} \{text\}\\[5pt]
+Question: \{q\}\\
+Answer with the shortest text span that answers the question, no explanation.}}}
+\medskip
+
+\paragraph{Extraction (\texttt{configs/extraction\_v1.yaml}).}
+Each generation is reduced to its first non-empty line, and a leading \texttt{Answer:} or \texttt{A:} label is stripped (case-insensitive). The result is \emph{strictly valid} if it is non-empty, at most 10 words long, and does not begin (case-insensitively) with any of 12 boilerplate prefixes: \texttt{the answer}, \texttt{based on}, \texttt{according to}, \texttt{the context}, \texttt{the passage}, \texttt{the document}, \texttt{i cannot}, \texttt{i can't}, \texttt{i don't}, \texttt{there is no}, \texttt{not mentioned}, and \texttt{sorry}. \emph{Structural validity} applies the same rules without the word cap, separating over-length answers from empty outputs and refusals. Validity is diagnostic only: every extracted answer, valid or not, is scored by EM and token F1 against all gold answers after SQuAD normalization.
+
+\paragraph{Construction safeguards and pilot.}
+Before the input freeze, random controls across all splits and seeds came from the $\pm 5$, $\pm 10$, and $\pm\StudyLengthTolPct{}\%$ length windows in \LenMatchPreFreezeFivePctCount{}, \LenMatchPreFreezeTenPctCount{}, and \LenMatchPreFreezeTwentyPctCount{} of \LenMatchPreFreezeTotalSlots{} slots, respectively. The freeze retained \FreezeRetainedN{} original main questions and replaced \FreezeReplacedN{} from \FreezeEligibleReserveN{} eligible reserve questions (\FreezeIneligibleReserveN{} reserve question was ineligible), leaving \FreezeUnusedReserveN{} unused. A disjoint pilot (\StudyPilotN{} questions, \StudyPilotUnits{} units, \StudyPilotGenerations{} generations) checked accuracy headroom and throughput before the main grid.
+
+\subsection{Full Exploratory Contrasts, Token F1 Dose--Response, and Retrieval Hardness}
+\label{sec:appendix_stats}
+
+\input{generated/tables/tab3b_exploratory_full_appendix}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1b_dose_response_f1.pdf}
+  \caption{Token F1 dose--response per reader for $n \in \{0,1,2,4,8\}$ (bands: \StudyCiLevelPct{}\% CIs), the secondary-metric counterpart of Figure~\ref{fig:dose_response}. Hard negatives (solid) and length-matched random passages (dashed) reproduce every EM pattern: an early, then stable, gap for Qwen3-8B, a steadily widening gap for Qwen3-4B, and parallel declines for Llama-3.1-8B-Instruct that separate only at $n{=}8$.}
+  \label{fig:dose_response_f1}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrr rrl rrl rrl}
+\toprule
+ & & & \multicolumn{3}{c}{\textbf{Qwen3-8B}} & \multicolumn{3}{c}{\textbf{Qwen3-4B}} & \multicolumn{3}{c}{\textbf{Llama-3.1-8B-Instruct}} \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}\cmidrule(lr){10-12}
+\textbf{Subset} & $N$ & $\bar{s}$ & \textbf{Hard} & \textbf{Rand.} & \textbf{Gap [\StudyCiLevelPct{}\% CI]} & \textbf{Hard} & \textbf{Rand.} & \textbf{Gap [\StudyCiLevelPct{}\% CI]} & \textbf{Hard} & \textbf{Rand.} & \textbf{Gap [\StudyCiLevelPct{}\% CI]} \\
+\midrule
+Tertile 1 (lowest) & \MechTertLowN{} & \MechTertLowCosMean{} & \MechTertQwenEightLowHardDropEm{} & \MechTertQwenEightLowRandDropEm{} & \MechTertQwenEightLowGapEm{} \MechTertQwenEightLowGapEmCi{} & \MechTertQwenFourLowHardDropEm{} & \MechTertQwenFourLowRandDropEm{} & \MechTertQwenFourLowGapEm{} \MechTertQwenFourLowGapEmCi{} & \MechTertLlamaEightLowHardDropEm{} & \MechTertLlamaEightLowRandDropEm{} & \MechTertLlamaEightLowGapEm{} \MechTertLlamaEightLowGapEmCi{} \\
+Tertile 2 (middle) & \MechTertMidN{} & \MechTertMidCosMean{} & \MechTertQwenEightMidHardDropEm{} & \MechTertQwenEightMidRandDropEm{} & \MechTertQwenEightMidGapEm{} \MechTertQwenEightMidGapEmCi{} & \MechTertQwenFourMidHardDropEm{} & \MechTertQwenFourMidRandDropEm{} & \MechTertQwenFourMidGapEm{} \MechTertQwenFourMidGapEmCi{} & \MechTertLlamaEightMidHardDropEm{} & \MechTertLlamaEightMidRandDropEm{} & \MechTertLlamaEightMidGapEm{} \MechTertLlamaEightMidGapEmCi{} \\
+Tertile 3 (highest) & \MechTertHighN{} & \MechTertHighCosMean{} & \MechTertQwenEightHighHardDropEm{} & \MechTertQwenEightHighRandDropEm{} & \MechTertQwenEightHighGapEm{} \MechTertQwenEightHighGapEmCi{} & \MechTertQwenFourHighHardDropEm{} & \MechTertQwenFourHighRandDropEm{} & \MechTertQwenFourHighGapEm{} \MechTertQwenFourHighGapEmCi{} & \MechTertLlamaEightHighHardDropEm{} & \MechTertLlamaEightHighRandDropEm{} & \MechTertLlamaEightHighGapEm{} \MechTertLlamaEightHighGapEmCi{} \\
+\midrule
+Weak pool & \MechThreshWeakN{} & -- & -- & -- & \MechThreshQwenEightWeakGapEm{} \MechThreshQwenEightWeakGapEmCi{} & -- & -- & \MechThreshQwenFourWeakGapEm{} \MechThreshQwenFourWeakGapEmCi{} & -- & -- & \MechThreshLlamaEightWeakGapEm{} \MechThreshLlamaEightWeakGapEmCi{} \\
+Strong pool & \MechThreshStrongN{} & -- & -- & -- & \MechThreshQwenEightStrongGapEm{} \MechThreshQwenEightStrongGapEmCi{} & -- & -- & \MechThreshQwenFourStrongGapEm{} \MechThreshQwenFourStrongGapEmCi{} & -- & -- & \MechThreshLlamaEightStrongGapEm{} \MechThreshLlamaEightStrongGapEmCi{} \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Retrieval-hardness breakdown of EM at $n{=}8$ (descriptive; outside the Holm families). Questions are ranked by $\bar{s}$, the mean cosine similarity between a question and its eight drawn hard negatives, averaged over seeds, and split into tertiles; the weak-pool subset comprises the lowest-scoring questions, all within Tertile~1, below a fixed cut-off on $\bar{s}$. Hard and random drops are oracle minus distractor EM (positive values are losses); the gap is their difference, with paired-bootstrap \StudyCiLevelPct{}\% CIs. All values in points.}
+\label{tab:hardness}
+\end{table*}
+
+Table~\ref{tab:exploratory_full} lists all 15 contrasts of the Full Exploratory family for EM (Panel A) and token F1 (Panel B). For each it reports unadjusted CIs and raw $p$-values, Holm step-down adjusted $p$-values \citep{holm1979simple} for the Core Gap ($m{=}5$) and Full ($m{=}15$) families, and Full-family simultaneous CIs. In EM, only the scale gap survives Core correction (\ExpEmScaleGapCoreHolmPExpr{}), and only the two family drop differences survive Full correction (\ExpEmFamilyHardDropFullHolmPExpr{} and \ExpEmFamilyRandDropFullHolmPExpr{}). In token F1, the scale gap survives both families (\ExpFoneScaleGapCoreHolmPExpr{}; \ExpFoneScaleGapFullHolmPExpr{}). No closed-book stratification contrast survives either family; the strongest, Llama-3.1-8B-Instruct's hard-drop difference (raw \StratLlamaEightDeltaHardDropEmRawPExpr{}), adjusts to \StratLlamaEightDeltaHardDropEmFullHolmPExpr{}.
+
+Token F1 (Figure~\ref{fig:dose_response_f1}) reproduces the EM trajectories of Section~\ref{sec:results}. Qwen3-8B's gap reaches \DoseQwenEightGapTwoFone{} pts at $n{=}2$ and \DoseQwenEightGapEightFone{} pts at $n{=}8$; Qwen3-4B's widens monotonically (\DoseQwenFourGapOneFone{}, \DoseQwenFourGapTwoFone{}, \DoseQwenFourGapFourFone{}, \DoseQwenFourGapEightFone{} pts); and Llama-3.1-8B-Instruct loses \DoseLlamaEightHardEightDropFone{} (hard) and \DoseLlamaEightRandEightDropFone{} pts (random) at $n{=}8$, with gaps near zero below that dose (\DoseLlamaEightGapOneFone{}, \DoseLlamaEightGapTwoFone{}, \DoseLlamaEightGapFourFone{} pts).
+
+Table~\ref{tab:hardness} expands the retrieval-hardness diagnostic of Section~\ref{sec:mechanisms}. Llama-3.1-8B-Instruct's drops are large in every tertile, but its gap vanishes in the highest tertile (\MechTertLlamaEightHighGapEm{} pts, \MechTertLlamaEightHighGapEmCi{}) and in the weak pool (\MechThreshLlamaEightWeakGapEm{} pts, \MechThreshLlamaEightWeakGapEmCi{}). Both Qwen gaps are positive in every subset; among them, only Qwen3-8B's weak-pool interval includes zero.
+
+\subsection{Model Provenance, Hardware, and Reproducibility Artifacts}
+\label{sec:appendix_repro}
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llllll}
+\toprule
+\textbf{Reader} & \textbf{Hugging Face repository} & \textbf{Commit} & \textbf{Licence} & \textbf{Quantization} & \textbf{Bits/weight} \\
+\midrule
+Qwen3-8B & \texttt{Qwen/Qwen3-8B} & \texttt{\HashQwenEightCommitShort} & Apache 2.0 & \QuantBits{}-bit affine MLX, group size \QuantGroupSize{} & \QuantQwenEightBpw{} \\
+Qwen3-4B & \texttt{Qwen/Qwen3-4B} & \texttt{\HashQwenFourCommitShort} & Apache 2.0 & \QuantBits{}-bit affine MLX, group size \QuantGroupSize{} & \QuantQwenFourBpw{} \\
+Llama-3.1-8B-Instruct & \texttt{unsloth/Meta-Llama-3.1-8B-Instruct} & \texttt{\HashLlamaEightCommitShort} & Llama-3.1 Community License & \QuantBits{}-bit affine MLX, group size \QuantGroupSize{} & \QuantLlamaEightBpw{} \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Reader provenance. Commits are 12-character prefixes of the pinned Hugging Face revisions; full commit SHAs and per-file SHA-256 checksums are recorded in the repository's model manifest and runtime configuration. All checkpoints were converted locally with \texttt{mlx\_lm.convert} (\texttt{q4\_g64}).}
+\label{tab:model_provenance}
+\end{table*}
+
+Table~\ref{tab:model_provenance} lists the three readers. Every output row records three SHA-256 digests: the locked pre-registration (\texttt{\HashPreregShort}), the frozen-input manifest (\texttt{\HashManifestShort}), and the prompt, extraction, and runtime configuration bundle (\texttt{\HashConfigShort}). The raw SQuAD 2.0 dev file and the frozen main split hash to \texttt{\HashRawDevShort} and \texttt{\HashMainJsonShort} (12-character prefixes shown).
+
+Inference ran offline (\texttt{HF\_HUB\_OFFLINE=1}) on a single Apple M4 Pro laptop with 24\,GB of unified memory, under Python 3.12, \texttt{mlx}~\RuntimeMlxVersion{}, and \texttt{mlx-lm}~\RuntimeMlxLmVersion{}. The \StudyMainUnits{} main units ran sequentially in \StudyMainWallSeconds{}\,s (\StudyMainWallHours{}\,h) of wall-clock time. In the conda environment, \texttt{make invariants} checks the configs byte for byte against tag \texttt{prereg-v1}, the frozen-input hashes, and the provenance hashes on every result row; \texttt{make test} runs the unit tests; and \texttt{make figures} regenerates all statistical tables and figures from the logged generations. \texttt{bash scripts/fresh\_clone\_check.sh} repeats these checks in a fresh clone without raw data or model weights, and \texttt{python scripts/audit\_paper.py -{}-strict} verifies that every reported number in this paper resolves to a generated macro.

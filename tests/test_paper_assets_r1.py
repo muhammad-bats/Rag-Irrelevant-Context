@@ -468,11 +468,10 @@ def test_audit_paper_passes_on_real_report_allow_stubs() -> None:
     assert res["macro_count"] >= 250
     assert res["section_count"] == 10
 
-    # Strict mode must currently reject Phase R1 stubs (TODOs + unreferenced assets)
+    # Phase R3 complete v1 draft: the real report/ must now pass the strict publication gate
+    # (stub/asset rejection logic remains covered by the synthetic strict-mode test above).
     strict_res = audit_paper(REPORT_DIR, repo_root=REPO_ROOT, strict=True, run_invariants=False)
-    assert not strict_res["ok"]
-    assert any("[CLEANLINESS]" in e for e in strict_res["errors"])
-    assert any("[ASSETS]" in e for e in strict_res["errors"])
+    assert strict_res["ok"], f"Real report/ failed --strict audit: {strict_res['errors']}"
 
 
 # ---------------------------------------------------------------------------
