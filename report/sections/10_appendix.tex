@@ -1,7 +1,7 @@
 \section{Supplementary Material}
 \label{sec:appendix}
 
-This appendix gives the exact prompts, extraction rules, audit protocol, and pilot decisions (Appendix~\ref{sec:appendix_prompts}), the complete exploratory statistics, relocated figures, and retrieval-hardness breakdown (Appendix~\ref{sec:appendix_stats}), and model provenance and reproducibility artifacts (Appendix~\ref{sec:appendix_repro}).
+This appendix gives the exact prompts, extraction rules, audit protocol, and pilot decisions (Appendix~\ref{sec:appendix_prompts}), the complete exploratory statistics, per-dose results, relocated figures, and retrieval-hardness breakdown (Appendix~\ref{sec:appendix_stats}), and model provenance and reproducibility artifacts (Appendix~\ref{sec:appendix_repro}).
 
 \subsection{Prompt Templates, Extraction Rules, Audit, and Pilot}
 \label{sec:appendix_prompts}
@@ -32,10 +32,17 @@ Before the input freeze, random controls across all splits and seeds came from t
 \paragraph{Pilot and pre-freeze decisions.}
 A disjoint pilot (\StudyPilotN{} questions, \StudyPilotUnits{} units, \StudyPilotGenerations{} generations) checked accuracy headroom and throughput before the main grid; \PilotDroppedRowsN{} pilot rows are missing because one question lacked a seed-0 length-matched control. Qwen3-4B missed the \PilotValidGatePct{}\% strict-validity gate (\PilotQwenFourValidPooledPct{}\% pooled over its four units; \PilotQwenFourValidRagPct{}\% over its three context-bearing units), but \PilotQwenFourInvalidOverTenN{} of its \PilotQwenFourInvalidN{} invalid outputs were over-length clauses rather than refusals or empty answers, so we retained it. The pre-registered power rule extends the primary comparison to \StudyPowerExtendN{} questions if estimated power falls below \StudyPowerTarget{}. The pilot estimate for Qwen3-8B's gap at $N{=}\StudyMainN{}$ was \PilotQwenEightGapPowerMain{}, but it treats a single seed's binary EM outcomes and so understates the power of three seed-averaged draws; we therefore kept \StudyMainN{} questions $\times$ \StudySeeds{} seeds.
 
-\subsection{Full Exploratory Contrasts, Relocated Figures, and Retrieval Hardness}
+\subsection{Full Exploratory Contrasts, Relocated Tables and Figures, and Retrieval Hardness}
 \label{sec:appendix_stats}
 
 \input{generated/tables/tab3b_exploratory_full_appendix}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_scale_and_family_contrasts.pdf}
+  \caption{Scale (Qwen3-4B $-$ Qwen3-8B) and family (Qwen3-8B $-$ Llama-3.1-8B-Instruct) contrasts at $n{=}8$ for EM (A) and token F1 (B). Thick bars: unadjusted \StudyCiLevelPct{}\% CIs; thin whiskers: Holm step-level CIs ($m{=}15$); diamonds: Full Holm sig.\ ($m{=}15$).}
+  \label{fig:scale_family}
+\end{figure*}
 
 \begin{figure*}[t]
   \centering
@@ -50,6 +57,8 @@ A disjoint pilot (\StudyPilotN{} questions, \StudyPilotUnits{} units, \StudyPilo
   \caption{EM hard drop, random drop, and gap at $n{=}8$, stratified by closed-book correctness (bars: \StudyCiLevelPct{}\% CIs). Panel headers give each stratum's size and oracle EM, and each reader's between-stratum gap difference with its Core Gap family ($m{=}5$) Holm $p_{\text{adj}}$. No between-stratum difference survives Holm correction; Llama-3.1-8B-Instruct's larger raw drops on closed-book-correct questions start from a higher oracle ceiling.}
   \label{fig:closed_book_strat}
 \end{figure*}
+
+\input{generated/tables/tab2_dose_response}
 
 \begin{figure*}[t]
   \centering
@@ -82,9 +91,9 @@ Strong pool ($\bar{s} \ge \MechThreshCutoff{}$) & \MechThreshStrongN{} & \MechTh
 \label{tab:hardness}
 \end{table*}
 
-Table~\ref{tab:exploratory_full} lists all 15 contrasts of the Full Exploratory family for EM (Panel A) and token F1 (Panel B). For each it reports unadjusted CIs and raw $p$-values, Holm step-down adjusted $p$-values \citep{holm1979simple} for the Core Gap ($m{=}5$) and Full ($m{=}15$) families, and Full-family Holm step-level marginal percentile CIs. In EM, only the scale gap survives Core correction (\ExpEmScaleGapCoreHolmPExpr{}), and only the two family drop differences survive Full correction (\ExpEmFamilyHardDropFullHolmPExpr{} and \ExpEmFamilyRandDropFullHolmPExpr{}). In token F1, the scale gap survives both families (\ExpFoneScaleGapCoreHolmPExpr{}; \ExpFoneScaleGapFullHolmPExpr{}). No closed-book stratification contrast survives either family; the strongest, Llama-3.1-8B-Instruct's hard-drop difference (raw \StratLlamaEightDeltaHardDropEmRawPExpr{}), adjusts to \StratLlamaEightDeltaHardDropEmFullHolmPExpr{}.
+Table~\ref{tab:exploratory_full} lists all 15 contrasts of the Full Exploratory family for EM (Panel A) and token F1 (Panel B). For each it reports unadjusted CIs and raw $p$-values, Holm step-down adjusted $p$-values \citep{holm1979simple} for the Core Gap ($m{=}5$) and Full ($m{=}15$) families, and Full-family Holm step-level marginal percentile CIs. In EM, only the scale gap survives Core correction (\ExpEmScaleGapCoreHolmPExpr{}), and only the two family drop differences survive Full correction (\ExpEmFamilyHardDropFullHolmPExpr{} and \ExpEmFamilyRandDropFullHolmPExpr{}). In token F1, the scale gap survives both families (\ExpFoneScaleGapCoreHolmPExpr{}; \ExpFoneScaleGapFullHolmPExpr{}). No closed-book stratification contrast survives either family; the strongest, Llama-3.1-8B-Instruct's hard-drop difference (raw \StratLlamaEightDeltaHardDropEmRawPExpr{}), adjusts to \StratLlamaEightDeltaHardDropEmFullHolmPExpr{}. Figure~\ref{fig:scale_family} plots the scale and family contrasts of Table~\ref{tab:exploratory_summary} with both unadjusted and Holm step-level CIs.
 
-Figure~\ref{fig:primary_h1} visualizes the primary test of Table~\ref{tab:h1_primary}, and Figure~\ref{fig:closed_book_strat} the closed-book stratification of Section~\ref{sec:results}. Token F1 (Figure~\ref{fig:dose_response_f1}) reproduces the EM trajectories: Qwen3-8B's gap reaches \DoseQwenEightGapTwoFone{} pts at $n{=}2$ and \DoseQwenEightGapEightFone{} pts at $n{=}8$; Qwen3-4B's widens monotonically (\DoseQwenFourGapOneFone{}, \DoseQwenFourGapTwoFone{}, \DoseQwenFourGapFourFone{}, \DoseQwenFourGapEightFone{} pts); and Llama-3.1-8B-Instruct loses \DoseLlamaEightHardEightDropFone{} (hard) and \DoseLlamaEightRandEightDropFone{} pts (random) at $n{=}8$, with gaps near zero below that dose (\DoseLlamaEightGapOneFone{}, \DoseLlamaEightGapTwoFone{}, \DoseLlamaEightGapFourFone{} pts).
+Figure~\ref{fig:primary_h1} visualizes the primary test of Table~\ref{tab:h1_primary}, and Figure~\ref{fig:closed_book_strat} the closed-book stratification of Section~\ref{sec:results}. Table~\ref{tab:dose_response} lists the per-dose EM, token F1, contrasts, and strict-validity rates behind Figure~\ref{fig:dose_response}. Token F1 (Figure~\ref{fig:dose_response_f1}) reproduces the EM trajectories: Qwen3-8B's gap reaches \DoseQwenEightGapTwoFone{} pts at $n{=}2$ and \DoseQwenEightGapEightFone{} pts at $n{=}8$; Qwen3-4B's widens monotonically (\DoseQwenFourGapOneFone{}, \DoseQwenFourGapTwoFone{}, \DoseQwenFourGapFourFone{}, \DoseQwenFourGapEightFone{} pts); and Llama-3.1-8B-Instruct loses \DoseLlamaEightHardEightDropFone{} (hard) and \DoseLlamaEightRandEightDropFone{} pts (random) at $n{=}8$, with gaps near zero below that dose (\DoseLlamaEightGapOneFone{}, \DoseLlamaEightGapTwoFone{}, \DoseLlamaEightGapFourFone{} pts).
 
 Table~\ref{tab:hardness} expands the retrieval-hardness diagnostic of Section~\ref{sec:mechanisms}. Llama-3.1-8B-Instruct's drops are large in every subset, but its gap vanishes in the highest tertile (\MechTertLlamaEightHighGapEm{} pts, \MechTertLlamaEightHighGapEmCi{}) and in the weak pool (\MechThreshLlamaEightWeakGapEm{} pts, \MechThreshLlamaEightWeakGapEmCi{}). Both Qwen3 gaps are positive in every subset; among them, only Qwen3-8B's weak-pool interval includes zero.
 
@@ -109,6 +118,6 @@ Llama-3.1-8B-Instruct & \texttt{unsloth/Meta-Llama-3.1-8B-Instruct} & \texttt{\H
 \label{tab:model_provenance}
 \end{table*}
 
-Code, configurations, frozen inputs, logged generations, and analysis outputs are public at \url{https://github.com/ChanKwingHei123/DSAI-4207-project}. Table~\ref{tab:model_provenance} lists the three readers. Every output row records three SHA-256 digests: the locked pre-registration (\texttt{\HashPreregShort}), the frozen-input manifest (\texttt{\HashManifestShort}), and the prompt, extraction, and runtime configuration bundle (\texttt{\HashConfigShort}). The raw SQuAD 2.0 dev file and the frozen main split hash to \texttt{\HashRawDevShort} and \texttt{\HashMainJsonShort} (12-character prefixes shown).
+Code, configurations, frozen inputs, logged generations, and analysis outputs are public at \url{https://github.com/muhammad-bats/DSAI-4207-project}. Table~\ref{tab:model_provenance} lists the three readers. Every output row records three SHA-256 digests: the locked pre-registration (\texttt{\HashPreregShort}), the frozen-input manifest (\texttt{\HashManifestShort}), and the prompt, extraction, and runtime configuration bundle (\texttt{\HashConfigShort}). The raw SQuAD 2.0 dev file and the frozen main split hash to \texttt{\HashRawDevShort} and \texttt{\HashMainJsonShort} (12-character prefixes shown).
 
 Inference ran offline (\texttt{HF\_HUB\_OFFLINE=1}) on a single Apple M4 Pro laptop with 24\,GB of unified memory, under Python 3.12, \texttt{mlx}~\RuntimeMlxVersion{}, and \texttt{mlx-lm}~\RuntimeMlxLmVersion{}. The \StudyMainUnits{} main units ran sequentially in \StudyMainWallSeconds{}\,s (\StudyMainWallHours{}\,h) of wall-clock time. In the conda environment, \texttt{make invariants} checks the configs byte for byte against tag \texttt{prereg-v1}, the frozen-input hashes, and the provenance hashes on every result row; \texttt{make test} runs the unit tests; and \texttt{make figures} regenerates all statistical tables and figures from the logged generations. \texttt{bash scripts/fresh\_clone\_check.sh} repeats these checks in a fresh clone without raw data or model weights, and \texttt{python scripts/audit\_paper.py -{}-strict} verifies that every reported number in this paper resolves to a generated macro.
