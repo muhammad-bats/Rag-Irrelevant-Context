@@ -1,0 +1,23 @@
+\section{Experimental Design and Controls}
+\label{sec:design}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig0_pipeline_architecture.pdf}
+  \caption{Five-stage apparatus, locked under git tag \texttt{prereg-v1} before inference: (1)~sampling and dense retrieval, (2)~validity guards (answer-leak filter, blind audit, two-pass freeze), (3)~nested, length-matched contexts with shared gold placement, (4)~matched-precision generation, and (5)~paired statistical evaluation.}
+  \label{fig:pipeline}
+\end{figure*}
+
+Figure~\ref{fig:pipeline} summarizes the apparatus, locked before any outcome was observed. From the \StudyDevAnswerable{} answerable questions in the SQuAD 2.0 development set \citep{rajpurkar2018know} (\StudyDevParagraphs{} paragraphs, \StudyDevArticles{} Wikipedia articles), we draw disjoint \emph{main} (\StudyMainN{}), \emph{pilot} (\StudyPilotN{}), and \emph{reserve} (\StudyReserveN{}) splits by largest-remainder proportional allocation over articles (seed \StudyMasterSeed{}).
+
+\paragraph{Hard negatives and leak filtering.}
+We encode all dev paragraphs and questions with \texttt{all-MiniLM-L6-v2} \citep{reimers2019sentence} and query an exact inner-product FAISS \texttt{IndexFlatIP} index over L2-normalized embeddings \citep{johnson2021billion}, keeping the 100 top-scoring non-gold paragraphs per question. A candidate is rejected if any gold answer's SQuAD-normalized token sequence occurs contiguously in its normalized tokens; whole-token matching keeps very short answers (e.g., a single letter) from matching inside unrelated words. The first \StudyHardPoolK{} survivors in rank order form the hard-negative pool.
+
+\paragraph{Length-matched random controls.}
+As input length alone can degrade LLM performance \citep{levy2024same}, each hard negative is paired rank by rank with a random control: a non-leaking paragraph from another article within $\pm\StudyLengthTolPct{}\%$ of its Qwen3 token length. To offset right-skewed lengths, we sample from the narrowest non-empty window among $\pm 5$, $\pm 10$, and $\pm\StudyLengthTolPct{}\%$, dropping a draw rather than relaxing the bound; in the frozen main split, \LenMatchFrozenFivePctRate{}\% of slots (\LenMatchFrozenFivePctCount{}/\LenMatchFrozenTotalSlots{}) fall in the tightest window. At $n{=}8$, hard and random contexts average \LenMatchHardMeanTokEight{} and \LenMatchRandMeanTokEight{} Qwen3 tokens (\LenMatchDiffPctEight{}\% apart) and \LenMatchLlamaHardMeanTokEight{} and \LenMatchLlamaRandMeanTokEight{} Llama-3.1 tokens (\LenMatchLlamaDiffPctEight{}\%).
+
+\paragraph{Nested doses, seeds, and gold position.}
+Each question receives \StudySeeds{} independent draws (seeds 0, 1, 2), each sampling from an isolated generator an ordered list of eight hard negatives without replacement, with their eight rank-matched controls. Dose $n \in \{1,2,4,8\}$ uses the length-$n$ prefix of each list, so higher doses only add passages, unconfounded by resampling noise. Each draw also fixes one fraction $p \sim \mathcal{U}[0,1)$, and the gold passage is inserted at zero-based slot $\mathrm{round}(p \cdot n)$ in both hard and random contexts (rounding gives the two end slots half the mass of each interior slot), keeping positional bias \citep{liu2024lost} out of the distractor-type comparison.
+
+\paragraph{Blind audit and input freeze.}
+Before inference, a human and an AI annotator, blind to each other and to retrieval scores, independently audited the seed-0 draws of an article-stratified sample of \AuditSampleN{} main questions with a two-prong leakage-and-ambiguity rubric (Appendix~\ref{sec:appendix_prompts}). Agreement was perfect (\AuditAgreePct{}\%, Cohen's $\kappa = \AuditKappa{}$): \AuditCleanN{} questions were clean and \AuditExclusionsN{} excluded. A deterministic two-pass freeze then replaced \FreezeReplacedN{} main questions from the reserve: \FreezeAuditExclN{} audit exclusions and \FreezeIncompleteExclN{} questions lacking a complete length-matched draw in every seed (overlap \FreezeOverlapN{}). Replacements came from the same article where possible (\FreezeSameArticleReplN{}, Pass~1), otherwise from other articles (\FreezeCrossArticleReplN{}, Pass~2); they lie outside the audit sample, and Pass~2 slightly shifts article counts (Appendix~\ref{sec:appendix_prompts}). This locks \StudyMainN{} questions with complete nested draws for all seeds, hash-verified against \texttt{prereg-v1}.
