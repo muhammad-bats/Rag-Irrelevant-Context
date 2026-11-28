@@ -39,7 +39,7 @@ These rules govern **all** paper drafting, revision, and editing under `report/`
 - Author block must list only author names and departmental/university affiliation (`Department of Data Science and Artificial Intelligence, The Hong Kong Polytechnic University`).
 
 ## 6. ACL ARR Formatting & Page Budget
-- Document class and style: `\documentclass[11pt]{article}` with `\usepackage[final]{acl}` (`report/acl.sty`, `report/acl_natbib.bst`).
+- Document class and style: `\documentclass[11pt]{article}` with `\usepackage[preprint]{acl}` (`report/acl.sty`, `report/acl_natbib.bst`).
 - **Main body (Sections 1--7: `02_introduction.tex` through `08_discussion.tex`)** must fit strictly within **5--7 pages** (target **6.5--7.0 pages**).
 - Unnumbered post-body sections appear in exact ACL order in `report/sections/09_limitations_ethics_contrib.tex` (excluded from the main-body page limit):
   1. `\section*{Limitations}`
